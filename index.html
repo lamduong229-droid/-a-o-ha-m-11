@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; connect-src * 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; frame-src *; style-src * 'unsafe-inline'; font-src * data: blob: 'unsafe-inline';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{
+  --bg-1:#f8fbff; --bg-2:#eef7ff; --surface:#ffffff; --surface-2:#f8fbff;
+  --text-1:#16324f; --text-2:#49627d; --line:#dbe7f3; --line-strong:#bfd4e7;
+  --shadow:0 18px 50px rgba(38,70,108,.12); --shadow-soft:0 8px 24px rgba(38,70,108,.08);
+  --primary:#2563eb; --primary-2:#1d4ed8; --accent:#0ea5e9; --success:#16a34a;
+  --warning:#f59e0b; --danger:#ef4444; --base-size:32px; --opt-size:28px; --badge-size:50px;
+  --math-scale:112%; --radius-xl:24px; --radius-lg:18px; --radius-md:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:radial-gradient(circle at top left,#ffffff 0%,#f6fbff 32%,transparent 55%),linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 100%);
+  color:var(--text-1); min-height:100dvh; overflow-x:hidden; overflow-y:auto;
+}
+body.before-start .exam-shell, body.before-start .nav-arrow, body.before-start #floatingSubmitBtn{display:none!important}
+body.before-submit .btn-reveal, body.before-submit .btn-explain, body.before-submit .btn-check{display:none!important}
+body.after-submit .btn-reveal, body.after-submit .btn-explain{display:flex!important}
+.start-screen{
+  min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.start-card{
+  width:min(96%,760px); background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%); border:1px solid rgba(191,212,231,.85);
+  border-radius:28px; box-shadow:var(--shadow); padding:34px 30px; position:relative; overflow:hidden;
+}
+.start-card::before{content:""; position:absolute; inset:0 0 auto 0; height:7px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.start-title{font-size:42px; font-weight:900; text-align:center; margin:6px 0 10px; color:#16324f}
+.start-subtitle{font-size:19px; color:var(--text-2); text-align:center; margin-bottom:24px}
+.start-group{display:flex; flex-direction:column; gap:10px; margin-bottom:20px}
+.start-label{font-size:18px; font-weight:700}
+.start-input{
+  width:100%; padding:18px 20px; border-radius:18px; border:2px solid #cdddeb; outline:none;
+  font-size:24px; font-weight:700; color:var(--text-1); background:#fff; box-shadow:var(--shadow-soft)
+}
+.start-input:focus{border-color:#93c5fd; box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.start-actions{display:flex; justify-content:center; margin-top:16px}
+.start-btn{
+  min-width:220px; border:none; border-radius:18px; padding:16px 26px; cursor:pointer; color:#fff;
+  background:linear-gradient(135deg,#2563eb 0%,#0ea5e9 100%); font-size:24px; font-weight:900; box-shadow:0 14px 26px rgba(37,99,235,.22)
+}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn.secondary{background:linear-gradient(135deg,#64748b 0%,#334155 100%)}
+.start-btn.secondary:hover{transform:translateY(-2px)}
+.start-actions.column{flex-direction:column; gap:12px; align-items:center}
+.start-note{margin-top:18px; text-align:center; color:var(--text-2); font-size:15px}
+.exam-topbar{
+  width:min(95%,1480px); margin:10px auto 0; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.exam-user-badge,.exam-progress-badge{
+  background:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:10px 18px; box-shadow:var(--shadow-soft); font-weight:800;
+}
+.exam-shell{display:flex; flex-direction:column; align-items:center; min-height:100dvh}
+.slide-container{
+  width:min(95%,1480px); height:calc(100dvh - 90px); margin:9px auto 18px; background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+  border:1px solid rgba(191,212,231,.85); border-radius:var(--radius-xl); box-shadow:var(--shadow);
+  padding:22px 28px 20px; display:none; flex-direction:column; position:relative; overflow:hidden;
+}
+.slide-container::before{content:""; position:absolute; inset:0 0 auto 0; height:6px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.slide-container.active{display:flex; animation:slideIn .28s ease-out}
+.q-header{display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--line)}
+.header-left,.header-right{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.part-badge{background:linear-gradient(135deg,var(--primary) 0%, var(--accent) 100%); color:#fff; padding:11px 22px; border-radius:999px; font-size:19px; font-weight:800; text-transform:uppercase; box-shadow:0 10px 20px rgba(37,99,235,.24)}
+.zoom-btn,.timer,.btn-exit-html,.slide-counter,.btn-action,.btn-option,.btn-tf,input.answer-input,#floatingSubmitBtn{transition:all .2s ease}
+.zoom-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--text-1);font-size:22px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft)}
+.zoom-btn:hover{transform:translateY(-1px);background:#f6fbff;border-color:#9fc1df}
+.timer{font-size:22px;color:var(--text-1);font-weight:800;background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:10px 22px;border-radius:999px;cursor:pointer;border:1px solid var(--line-strong);box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:8px;min-width:190px;justify-content:center}
+.timer.running{color:#b91c1c;background:linear-gradient(180deg,#fff4f4 0%, #fee2e2 100%);border-color:#fca5a5;animation:pulse 1s infinite}
+.btn-exit-html{background:linear-gradient(135deg,#fb7185 0%, var(--danger) 100%);color:#fff;border:none;padding:10px 22px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 12px 24px rgba(239,68,68,.22)}
+.content-wrapper{flex-grow:1;overflow-y:auto;padding-right:10px;padding-bottom:20px;display:flex;flex-direction:column}
+.content-wrapper::-webkit-scrollbar{width:10px}
+.content-wrapper::-webkit-scrollbar-thumb{background:#cfe0ef;border-radius:999px;border:2px solid #f6fbff}
+.question-content{font-size:var(--base-size);font-weight:600;color:var(--text-1);margin-bottom:12px;line-height:1.55;text-align:justify}
+.q-label{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:6px 14px;margin-right:10px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%);font-weight:900;box-shadow:0 8px 18px rgba(249,115,22,.24)}
+mjx-container{font-size:var(--math-scale)!important;margin:0 3px!important}
+.img-container{text-align:center;margin:8px 0 14px;width:100%;padding:10px 0}
+.real-image{display:inline-block;max-width:92%;height:auto;max-height:410px;border-radius:18px;border:1px solid #cfe0ef;background:#fff;box-shadow:var(--shadow-soft);padding:6px;cursor:zoom-in}
+.options-stack{display:flex;flex-direction:column;gap:12px;width:100%}
+.options-stack .btn-option{width:100%;display:flex;align-items:flex-start}
+.options-stack .opt-text{flex:1}
+.btn-option{background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);border:1px solid var(--line-strong);padding:16px 16px;font-size:var(--opt-size);border-radius:18px;cursor:pointer;text-align:left;font-weight:600;color:var(--text-1);display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-soft)}
+.btn-option:hover{transform:translateY(-2px);border-color:#9fc1df;background:#ffffff}
+.opt-badge{width:var(--badge-size);height:var(--badge-size);background:linear-gradient(135deg,var(--success) 0%, #22c55e 100%);color:#fff;border-radius:14px;display:flex;justify-content:center;align-items:center;font-weight:900;flex-shrink:0;box-shadow:0 10px 18px rgba(34,197,94,.18)}
+.btn-option.selected-answer{border-color:#60a5fa!important;background:linear-gradient(180deg,#eff6ff 0%, #dbeafe 100%)!important}
+.btn-option.correct{border-color:#86efac!important;background:linear-gradient(180deg,#f0fdf4 0%, #dcfce7 100%)!important}
+.btn-option.wrong{border-color:#fca5a5!important;background:linear-gradient(180deg,#fff5f5 0%, #fee2e2 100%)!important}
+.tf-container{display:flex;flex-direction:column;gap:14px;margin:8px 0 22px}
+.tf-row{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);padding:16px 18px;border-radius:18px;border:1px solid #dbe7f3;box-shadow:var(--shadow-soft)}
+.tf-content{font-size:var(--opt-size);font-weight:600;color:var(--text-1);flex-grow:1}
+.tf-buttons{display:flex;gap:12px;min-width:180px}
+.btn-tf{border:1px solid var(--line-strong);background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:11px 0;border-radius:12px;font-weight:900;cursor:pointer;flex:1;color:var(--text-2);text-align:center;font-size:22px;box-shadow:var(--shadow-soft)}
+.btn-tf.selected-answer{border-color:#60a5fa!important;background:#dbeafe!important;color:#1d4ed8!important}
+.btn-tf.user-correct{background:linear-gradient(135deg,#22c55e 0%, #16a34a 100%)!important;color:#fff!important;border-color:#16a34a!important}
+.btn-tf.user-wrong{background:linear-gradient(135deg,#f87171 0%, #ef4444 100%)!important;color:#fff!important;border-color:#dc2626!important}
+.btn-tf.reveal-true{border:2px solid #22c55e!important;color:#166534!important;background:#ecfdf5!important}
+.btn-tf.reveal-false{border:2px solid #ef4444!important;color:#b91c1c!important;background:#fef2f2!important}
+.short-answer-area{display:flex;flex-direction:column;align-items:center;margin:6px 0 28px;width:100%}
+.input-group{position:relative;width:min(74%, 820px)}
+input.answer-input{width:100%;padding:18px 24px;font-size:30px;border:2px solid #cdddeb;border-radius:18px;outline:none;text-align:center;font-weight:800;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);box-shadow:var(--shadow-soft)}
+input.answer-input:focus{border-color:#93c5fd;background:#fff;box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.explanation-box{display:none;margin-top:18px;padding:22px 24px;background:linear-gradient(180deg,#f4fbff 0%, #e9f7ff 100%);border:1px solid #bae6fd;border-left:8px solid var(--accent);border-radius:18px;animation:fadeIn .35s;box-shadow:var(--shadow-soft)}
+.explanation-title{font-weight:900;color:#0369a1;margin-bottom:10px;font-size:26px;display:flex;align-items:center;gap:10px}
+.explanation-content{font-size:var(--opt-size);color:var(--text-1);line-height:1.65}
+.actions-area{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.btn-action{color:#fff;border:none;padding:12px 22px;font-size:18px;font-weight:800;border-radius:14px;cursor:pointer;min-width:170px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 22px rgba(15,23,42,.12)}
+.btn-reveal{background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%)}
+.btn-check{background:linear-gradient(135deg,#3b82f6 0%, var(--primary-2) 100%)}
+.btn-explain{background:linear-gradient(135deg,#10b981 0%, #059669 100%)}
+.slide-counter{font-size:18px;font-weight:900;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #edf6ff 100%);padding:10px 22px;border-radius:999px;border:1px solid #d7e6f3;box-shadow:var(--shadow-soft)}
+.nav-arrow{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:74px;background:rgba(37,99,235,.16);color:#fff;font-size:34px;border:none;border-radius:18px;cursor:pointer;transition:.25s;z-index:100;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(10px);box-shadow:0 12px 28px rgba(37,99,235,.18)}
+.nav-arrow:hover{background:rgba(37,99,235,.9);transform:translateY(-50%) scale(1.04)}
+.nav-prev{left:10px}.nav-next{right:10px}
+#floatingSubmitBtn{position:fixed;right:18px;bottom:18px;z-index:150;background:linear-gradient(135deg,#16a34a 0%,#22c55e 100%);color:#fff;border:none;border-radius:999px;padding:16px 24px;font-size:20px;font-weight:900;box-shadow:0 18px 30px rgba(34,197,94,.24);cursor:pointer}
+#floatingSubmitBtn:hover{transform:translateY(-2px)}
+.result-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:300}
+.result-overlay.show{display:flex}
+.result-card{width:min(96%,1200px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.result-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.result-title{font-size:34px; font-weight:900; color:#16324f}
+.result-summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0 18px}
+.summary-box{background:#f8fbff; border:1px solid #dbe7f3; border-radius:18px; padding:14px 16px; box-shadow:var(--shadow-soft)}
+.summary-box .k{font-size:14px; color:var(--text-2); margin-bottom:6px}.summary-box .v{font-size:28px; font-weight:900}
+.result-table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:18px; box-shadow:var(--shadow-soft)}
+.result-table th,.result-table td{border:1px solid #dbe7f3; padding:10px 12px; font-size:16px; vertical-align:top}
+.result-table th{background:#eff6ff; text-align:center}
+.result-table td:nth-child(1),.result-table td:nth-child(2),.result-table td:nth-child(5),.result-table td:nth-child(6){text-align:center}
+.badge-ok,.badge-no{display:inline-flex; align-items:center; justify-content:center; min-width:88px; padding:6px 10px; border-radius:999px; font-weight:800}
+.badge-ok{background:#dcfce7; color:#166534}.badge-no{background:#fee2e2; color:#b91c1c}
+.result-actions{display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; margin-top:18px}
+.result-btn{border:none; border-radius:14px; padding:12px 18px; font-size:16px; font-weight:800; cursor:pointer}
+.result-btn.primary{background:#2563eb; color:#fff}.result-btn.gray{background:#e5eef8; color:#16324f}
+.ranking-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:310}
+.ranking-overlay.show{display:flex}
+.ranking-card{width:min(96%,1000px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.ranking-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.ranking-title{font-size:34px; font-weight:900; color:#16324f}
+.ranking-note{color:#49627d; font-size:15px; margin-top:6px}
+.ranking-empty{padding:26px; text-align:center; color:var(--text-2); font-size:18px; background:#f8fbff; border:1px dashed #bfd4e7; border-radius:18px}
+.rank-badge{display:inline-flex; align-items:center; justify-content:center; min-width:42px; height:42px; border-radius:50%; font-weight:900; color:#fff}
+.rank-1{background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)}
+.rank-2{background:linear-gradient(135deg,#94a3b8 0%,#64748b 100%)}
+.rank-3{background:linear-gradient(135deg,#b45309 0%,#92400e 100%)}
+.rank-other{background:linear-gradient(135deg,#60a5fa 0%,#2563eb 100%)}
+
+.feedback-popup{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) scale(.75);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:9999;pointer-events:none;transition:all .35s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 18px 30px rgba(15,23,42,.2));background:rgba(255,255,255,.96);padding:20px 44px;border-radius:28px;text-align:center;border:4px solid transparent;backdrop-filter:blur(8px)}
+.feedback-popup.correct{border-color:#4ade80;color:#15803d}.feedback-popup.wrong{border-color:#f87171;color:#b91c1c}.feedback-popup .emoji{font-size:92px;line-height:1;margin-bottom:10px}.feedback-popup .message{font-size:36px;font-weight:900;white-space:nowrap}
+.feedback-popup.pop{transform:translate(-50%,-50%) scale(1);opacity:1}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.35)}70%{box-shadow:0 0 0 14px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+@media (max-width:1024px){:root{--base-size:26px;--opt-size:23px;--badge-size:44px;--math-scale:106%}}
+@media (max-width:768px){
+  :root{--base-size:20px;--opt-size:18px;--badge-size:36px;--math-scale:100%}
+  .start-title{font-size:30px}.start-btn{width:100%; font-size:20px}.start-actions.column{align-items:stretch}.start-input{font-size:20px}
+  .exam-topbar{width:100%; padding:0 12px}.slide-container{width:100%;height:calc(100dvh - 78px);padding:14px;border-radius:0;margin:0;border:none}
+  .q-header{flex-direction:column;align-items:stretch}.header-left,.header-right{justify-content:space-between;width:100%}
+  .part-badge{font-size:15px;padding:8px 14px}.btn-exit-html,.timer{font-size:15px;padding:8px 14px;min-width:118px}.zoom-btn{width:36px;height:36px;font-size:18px}
+  .tf-row{flex-direction:column;align-items:stretch}.tf-content{margin-bottom:8px}.tf-buttons{min-width:100%}.input-group{width:100%}
+  input.answer-input{font-size:24px;padding:15px}.nav-arrow{display:none}.actions-area{gap:10px}.btn-action{flex:1;min-width:130px;font-size:15px;padding:10px}.slide-counter{font-size:15px;width:100%;text-align:center;order:3;margin-top:4px}
+  #floatingSubmitBtn{left:12px; right:12px; bottom:12px; border-radius:18px}
+}
+</style>
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], processEscapes: true }, chtml: { scale: 1, matchFontHeight: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style id="imath-options-stack-style">.options-stack{display:flex;flex-direction:column;gap:12px;width:100%;}.options-stack .btn-option{width:100%;display:flex;align-items:flex-start;}.options-stack .opt-text{flex:1;}</style></head>
+<body class="before-start before-submit">
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <div class="start-title">BÀI THI TRẮC NGHIỆM</div>
+    <div class="start-subtitle">Nhập họ và tên học sinh trước khi vào làm bài.</div>
+    <div class="start-group">
+      <label for="studentNameInput" class="start-label">Họ tên học sinh</label>
+      <input id="studentNameInput" class="start-input" type="text" placeholder="Ví dụ: Trần Văn A" autocomplete="name">
+    </div>
+    <div class="start-actions column">
+      <button class="start-btn" onclick="startExam()">VÀO THI</button>
+      <button class="start-btn secondary" onclick="openRankingBoard()">BẢNG XẾP HẠNG</button>
+    </div>
+    <div class="start-note">Họ tên sẽ được lưu lại trong trình duyệt để phục vụ thống kê kết quả.</div>
+  </div>
+</div>
+
+<audio id="bgMusic" preload="auto"></audio>
+
+<div class="exam-shell">
+  <div class="exam-topbar">
+    <div id="studentBadge" class="exam-user-badge">👤 Học sinh: Chưa nhập</div>
+    <div id="progressBadge" class="exam-progress-badge">📝 Tiến độ: 0/0 câu</div>
+  </div>
+
+  <button class="nav-arrow nav-prev" onclick="prevSlide()" title="Câu trước">❮</button>
+  <button class="nav-arrow nav-next" onclick="nextSlide()" title="Câu sau">❯</button>
+
+  <button id="floatingSubmitBtn" onclick="submitExam()">NỘP BÀI</button>
+
+  <div class="slide-container" id="slide-0"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Cho hàm số $y=- 5 x^{3} - 3 x^{2} - 5 x - 4$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x_0=5$ có hệ số góc k bằng.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${k=-5}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${k=26}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${k=-410}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${k=19}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-0">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=- 5 x^{3} - 3 x^{2} - 5 x - 4$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x_0=5$ có hệ số góc k bằng.<br><br>A. ${k=-5}$.	   B. ${k=26}$.	    C. ${k=-410}$.	     D. ${k=19}$.<br><br>Lời giải:<br> Chọn C<br>Ta có: $f'(x)=- 15 x^{2} - 6 x - 5 \Rightarrow k=f'(5)=-410$.</div></div></div></div><div class="slide-container" id="slide-1"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Cho hàm số $y=\frac{- 2 x - 2}{x}$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x=4$ có hệ số góc bằng</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${\frac{1}{8}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${\frac{1}{2}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${- \frac{8}{5}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${- \frac{5}{2}}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-1">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=\frac{- 2 x - 2}{x}$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x=4$ có hệ số góc bằng<br>A. ${\frac{1}{8}}$.	   B. ${\frac{1}{2}}$.	    C. ${- \frac{8}{5}}$.	     D. ${- \frac{5}{2}}$.<br><br>Lời giải:<br> Chọn A <br> Ta có: $f'(x)=\frac{2}{x^{2}}$<br><br>Hệ số góc của tiếp tuyến: $f'(4)=\frac{1}{8}$.</div></div></div></div><div class="slide-container" id="slide-2"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Cho hàm số $y=x^{2} - 4 x + 4$. Viết phương trình tiếp tuyến của đồ thị hàm số đã cho tại điểm $B(-3;25)$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$y=- 9 x$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">$y=- 10 x - 5$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$y=55 - 10 x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$y=25 - 10 x$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-2">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=x^{2} - 4 x + 4$. Viết phương trình tiếp tuyến của đồ thị hàm số đã cho tại điểm $B(-3;25)$.<br><br>A. $y=- 9 x$.	   B. $y=- 10 x - 5$.	    C. $y=55 - 10 x$.	     D. $y=25 - 10 x$.<br><br>Lời giải:<br> Chọn B<br>Ta có: $f'(x)=2 x - 4 \Rightarrow f'(-3)=-10$.<br><br>Phương trình tiếp tuyến là: $y=-10(x+3)+25 \Leftrightarrow $ $y=- 10 x - 5$.</div></div></div></div><div class="slide-container" id="slide-3"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Cho hàm số $y=2 x^{3} - 2 x^{2} + 2 x - 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${H}$ có hoành độ bằng ${5}$ có phương trình là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$y=132 x + 208$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$y=133 x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$y=132 x + 868$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$y=132 x - 452$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-3">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=2 x^{3} - 2 x^{2} + 2 x - 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${H}$ có hoành độ bằng ${5}$ có phương trình là<br><br>A. $y=132 x + 208$.	   B. $y=133 x$.	    C. $y=132 x + 868$.	     D. $y=132 x - 452$.<br><br>Lời giải:<br> Chọn D<br>Ta có: $f'(x)=6 x^{2} - 4 x + 2 \Rightarrow f'(5)=132$.<br><br>$x_0=5\Rightarrow y_0=f(5)=208$.<br><br>Phương trình tiếp tuyến là: $y=132(x-5)+208 \Leftrightarrow $ $y=132 x - 452$.</div></div></div></div><div class="slide-container" id="slide-4"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 5:</span> Cho hàm số $y=- 2 x^{2} - 4 x + 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${P}$ có tung độ bằng ${-28}$ có phương trình là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$y=22 - 16 x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$y=16 x + 50$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">$y=16 x + 52, y=20 - 16 x$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$y=16 x + 53, y=20 - 16 x$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-4">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=- 2 x^{2} - 4 x + 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${P}$ có tung độ bằng ${-28}$ có phương trình là<br><br>A. $y=22 - 16 x$.	   B. $y=16 x + 50$.<br>    C. $y=16 x + 52, y=20 - 16 x$.	     D. $y=16 x + 53, y=20 - 16 x$.<br><br>Lời giải:<br> Chọn C<br>Xét phương trình: $- 2 x^{2} - 4 x + 2=-28 \Rightarrow x=-5,x=3$.<br><br>$f'(x)=- 4 x - 4 \Rightarrow f'(-5)=16, f'(3)=-16$.<br><br>Phương trình tiếp tuyến là: $y=16 x + 52$ hoặc $y=20 - 16 x$.</div></div></div></div><div class="slide-container" id="slide-5"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Cho hàm số $y=- 2 x^{2} - 4 x + 6$. Biết một tiếp tuyến của đồ thị hàm số có hệ số góc $k=-20$ có phương trình dạng $y=ax+b$. Tính $- a + 3 b$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-5" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 5, 'MTM0')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-5" onclick="checkShort(this, 'MTM0')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTM0')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-5">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=- 2 x^{2} - 4 x + 6$. Biết một tiếp tuyến của đồ thị hàm số có hệ số góc $k=-20$ có phương trình dạng $y=ax+b$. Tính $- a + 3 b$.<br><br>Lời giải:<br> Xét phương trình $y'=-20\Leftrightarrow - 4 x - 4=-20 \Rightarrow x=4$.<br><br> Với $x=4\Rightarrow y=f(4)=-42$.<br><br> Phương trình tiếp tuyến là: $y=-20(x-4)-42\Leftrightarrow y=-20x+38$.<br><br> Do đó: $- a + 3 b=134$. <br>Đáp án: 134</div></div></div></div><div class="slide-container" id="slide-6"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Cho hàm số $y=\frac{x^{3}}{3} - \frac{x^{2}}{2} - 5 x - 2$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=-5$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$(kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-6" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 6, 'NCwy')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-6" onclick="checkShort(this, 'NCwy')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NCwy')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-6">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=\frac{x^{3}}{3} - \frac{x^{2}}{2} - 5 x - 2$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=-5$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$(kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Xét phương trình:<br><br> $y'=-5\Leftrightarrow x^{2} - x - 5=-5 \Leftrightarrow x^{2} - x=0 \Rightarrow x=0,x=1$.<br><br> Với $x=0\Rightarrow y=f(0)=-2$.<br><br> Phương trình tiếp tuyến là: $y=-5(x-0)-2\Leftrightarrow y=-5x-2$.<br><br> Với $x=1\Rightarrow y=f(1)=- \frac{43}{6}$.<br><br> Phương trình tiếp tuyến là: $y=-5(x-1)- \frac{43}{6}\Leftrightarrow y=-5x- \frac{13}{6}$.<br><br> Do đó: $|b_1+b_2|=|-2- \frac{13}{6}|=\frac{25}{6}=4,2$. <br>Đáp án: 4,2</div></div></div></div><div class="slide-container" id="slide-7"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Cho hàm số $y=2 x^{3} - x^{2} + x + 5$ có đồ thị $(C)$. Tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ có phương trình dạng $y=ax+b$. Tính $a+b$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-7" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 7, 'MTk=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-7" onclick="checkShort(this, 'MTk=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTk=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-7">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=2 x^{3} - x^{2} + x + 5$ có đồ thị $(C)$. Tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ có phương trình dạng $y=ax+b$. Tính $a+b$.<br><br>Lời giải:<br> Ta có $y'=6 x^{2} - 2 x + 1$.<br><br>Tại $x_0=-1$, ta có:<br><br>$y'(-1)=9$.<br><br>$y_0=f(-1)=1$.<br><br>Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ là:<br><br>$y=9(x+1)+1$.<br><br>$\Rightarrow y=9x+10$.<br><br>Suy ra $a+b=19$. <br>Đáp án: 19</div></div></div></div><div class="slide-container" id="slide-8"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Cho hàm số $y=- 5 x^{3} - 4 x^{2} + 4 x + 1$ có đồ thị là $\left(C\right)$. Tìm hệ số góc lớn nhất của tiếp tuyến tại một điểm ${M}$ trên đồ thị $\left(C\right)$(kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-8" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 8, 'NSwx')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-8" onclick="checkShort(this, 'NSwx')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NSwx')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-8">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=- 5 x^{3} - 4 x^{2} + 4 x + 1$ có đồ thị là $\left(C\right)$. Tìm hệ số góc lớn nhất của tiếp tuyến tại một điểm ${M}$ trên đồ thị $\left(C\right)$(kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Ta có đạo hàm: $y'=- 15 x^{2} - 8 x + 4$.<br><br>Hệ số góc tiếp tuyến là: $k=y'$.<br><br>Xét $k=- 15 x^{2} - 8 x + 4$ là tam thức bậc hai, có hệ số $a=-15&lt;0$ nên đạt giá trị lớn nhất tại<br>$x=\dfrac{--8}{2\cdot -15}=- \frac{4}{15}$.<br><br>Khi đó:<br>$k_{max}=\frac{76}{15}=5,1$. <br>Đáp án: 5,1</div></div></div></div><div class="slide-container" id="slide-9"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 5:</span> Cho đường cong $(C):y=\frac{2 x + 5}{- x - 3}$. Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x=-5$có dạng $y=ax+b$. Tính $a+b$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-9" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 9, 'LTQ=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-9" onclick="checkShort(this, 'LTQ=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTQ=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-9">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho đường cong $(C):y=\frac{2 x + 5}{- x - 3}$. Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x=-5$có dạng $y=ax+b$. Tính $a+b$.<br><br>Lời giải:<br> Với $x=-5\Rightarrow y_0=- \frac{5}{2}$.<br><br>Đạo hàm: $y'=\dfrac{-1}{\left(- x - 3\right)^{2} }$. <br><br>$y'(-5)=- \frac{1}{4}$. <br><br>Tiếp tuyến: $y=- \frac{1}{4}(x+5)- \frac{5}{2}$. <br><br>$\Rightarrow y=- \frac{1}{4}x- \frac{15}{4}$. <br><br>$a+b=-4$. <br>Đáp án: -4</div></div></div></div><div class="slide-container" id="slide-10"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 6:</span> Cho đường cong $(C):y=\frac{2 x + 1}{- 2 x - 2}$. Phương trình tiếp tuyến của $(C)$ tại điểm có tung độ bằng $- \frac{5}{6}$ có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-10" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 10, 'LTAsOA==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-10" onclick="checkShort(this, 'LTAsOA==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTAsOA==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-10">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho đường cong $(C):y=\frac{2 x + 1}{- 2 x - 2}$. Phương trình tiếp tuyến của $(C)$ tại điểm có tung độ bằng $- \frac{5}{6}$ có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Với $y=- \frac{5}{6}\Rightarrow \frac{2 x + 1}{- 2 x - 2}=- \frac{5}{6}\Rightarrow x_0=2$.<br><br>Đạo hàm: $y'=\dfrac{-2}{\left(- 2 x - 2\right)^{2} }$. <br><br>$y'(2)=- \frac{1}{18}$. <br><br>Tiếp tuyến: $y=- \frac{1}{18}(x-2)- \frac{5}{6}$. <br><br>$\Rightarrow y=- \frac{1}{18}x- \frac{13}{18}$. <br><br>$a+b=-0,8$. <br>Đáp án: -0,8</div></div></div></div><div class="slide-container" id="slide-11"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 7:</span> Cho đường cong $(C):y=\frac{5 x + 5}{3 x - 5}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục hoành có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-11" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 11, 'LTEsMw==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-11" onclick="checkShort(this, 'LTEsMw==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTEsMw==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-11">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho đường cong $(C):y=\frac{5 x + 5}{3 x - 5}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục hoành có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Ta có $y=0 \Rightarrow 5x+5=0 \Rightarrow x_0=-1$.<br><br>Đạo hàm: $y'=\dfrac{-40}{\left(3 x - 5\right)^{2} }$. <br><br>$y'(-1)=- \frac{5}{8}$. <br><br>Tiếp tuyến: $y=- \frac{5}{8}(x+1)$. <br><br>$\Rightarrow y=- \frac{5}{8}x- \frac{5}{8}$. <br><br>$a+b=-1,3$. <br>Đáp án: -1,3</div></div></div></div><div class="slide-container" id="slide-12"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 8:</span> Cho đường cong $(C):y=\frac{3 - 4 x}{1 - 3 x}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục tung có dạng $y=ax+b$. Tính $a+b$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-12" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 12, 'OA==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-12" onclick="checkShort(this, 'OA==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'OA==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-12">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho đường cong $(C):y=\frac{3 - 4 x}{1 - 3 x}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục tung có dạng $y=ax+b$. Tính $a+b$.<br><br>Lời giải:<br> Giao điểm của $(C)$ với trục tung là điểm có hoành độ bằng $0$.<br><br>Ta có $y(0)=3$ nên tọa độ giao điểm là $A(0;3)$.<br><br>Đạo hàm: $y'=\dfrac{5}{\left(1 - 3 x\right)^{2} }$. <br><br>$y'(0)=5$. <br><br>Phương trình tiếp tuyến của $(C)$ tại $A$ là:<br><br>$y=5(x-0)+3$.<br><br>$\Rightarrow y=5x+3$.<br><br>$a+b=8$. <br>Đáp án: 8</div></div></div></div><div class="slide-container" id="slide-13"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 9:</span> Cho hàm số $y=\dfrac{-2x-3}{x-3}$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=9$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-13" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 13, 'NTg=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-13" onclick="checkShort(this, 'NTg=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NTg=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-13">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=\dfrac{-2x-3}{x-3}$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=9$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$.<br><br>Lời giải:<br> Xét phương trình:<br><br> $y'=9\Leftrightarrow \dfrac{9}{(x-3)^2}=9 \Leftrightarrow (x-3)^2=1 \Rightarrow x=4,x=2$.<br><br> Với $x=4\Rightarrow y=f(4)=-11$.<br><br> Phương trình tiếp tuyến là: $y=9(x-4)-11\Leftrightarrow y=9x-47$.<br><br> Với $x=2\Rightarrow y=f(2)=7$.<br><br> Phương trình tiếp tuyến là: $y=9(x-2)+7\Leftrightarrow y=9x-11$.<br><br> Do đó: $|b_1+b_2|=|-47-11|=58$. <br>Đáp án: 58</div></div></div></div><div class="slide-container" id="slide-14"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 10:</span> Cho hàm số $y=\dfrac{x-2}{x-3}$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-x+2$ có phương trình dạng $y=ax+b$. Tính $a+b$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-14" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 14, 'LTM=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-14" onclick="checkShort(this, 'LTM=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTM=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-14">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=\dfrac{x-2}{x-3}$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-x+2$ có phương trình dạng $y=ax+b$. Tính $a+b$.<br><br>Lời giải:<br> Tiếp tuyến song song với đường thẳng $y=-x+2$ nên có hệ số góc $k=-1$:<br><br> $y'=-1\Leftrightarrow \dfrac{-1}{(x-3)^2}=-1 \Leftrightarrow (x-3)^2=1 \Rightarrow x=4,x=2$.<br><br> Với $x=4\Rightarrow y=f(4)=2$.<br><br> Phương trình tiếp tuyến là: $y=-1(x-4)+2\Leftrightarrow y=-x+6$.<br><br> Với $x=2\Rightarrow y=f(2)=0$.<br><br> Phương trình tiếp tuyến là: $y=-1(x-2)+0\Leftrightarrow y=-x+2$ (loại).<br><br> Do đó: $a+b=-3$. <br>Đáp án: -3</div></div></div></div><div class="slide-container" id="slide-15"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 11:</span> Cho hàm số $y=\frac{x^{3}}{3} - \frac{7 x^{2}}{2} + 10 x - 1$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-2x+\frac{37}{3}$ có phương trình dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-15" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 15, 'LTEsNQ==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-15" onclick="checkShort(this, 'LTEsNQ==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTEsNQ==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-15">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=\frac{x^{3}}{3} - \frac{7 x^{2}}{2} + 10 x - 1$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-2x+\frac{37}{3}$ có phương trình dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Xét phương trình:<br><br> $y'=-2\Leftrightarrow x^{2} - 7 x + 10=-2 \Leftrightarrow x^{2} - 7 x + 12=0 \Rightarrow x=3,x=4$.<br><br> Với $x=3\Rightarrow y=f(3)=\frac{13}{2}$.<br><br> Phương trình tiếp tuyến là: $y=-2(x-3)+\frac{13}{2}\Leftrightarrow y=-2x+\frac{25}{2}$.<br><br> Với $x=4\Rightarrow y=f(4)=\frac{13}{3}$.<br><br> Phương trình tiếp tuyến là: $y=-2(x-4)+\frac{13}{3}\Leftrightarrow y=-2x+\frac{37}{3}$ (loại).<br><br> Do đó: $a+b=-1,5$. <br>Đáp án: -1,5</div></div></div></div><div class="slide-container" id="slide-16"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 12:</span> Cho đường cong $(C):y=\frac{- 2 x - 2}{1 - 3 x}$. Tính diện tích tam giác tạo bởi tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ và hai trục tọa độ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-16" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 16, 'MCwz')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-16" onclick="checkShort(this, 'MCwz')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MCwz')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-16">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho đường cong $(C):y=\frac{- 2 x - 2}{1 - 3 x}$. Tính diện tích tam giác tạo bởi tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ và hai trục tọa độ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Ta có $y'=\dfrac{-8}{\left(1 - 3 x\right)^{2}}$. <br><br>Tại $x_0=-1$, ta có:<br><br>$y_0=0$, $k=y'(-1)=- \frac{1}{2}$. <br><br>Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ là:<br><br>$y=- \frac{1}{2}(x+1)+0$. <br><br>$\Rightarrow y=- \frac{1}{2}x- \frac{1}{2}$. <br><br>Cho $y=0$ ta được giao điểm với trục hoành là $A\left(-1;0\right)$. <br><br>Cho $x=0$ ta được giao điểm với trục tung là $B\left(0;- \frac{1}{2}\right)$. <br><br>Diện tích tam giác tạo bởi tiếp tuyến và hai trục tọa độ là:<br><br>$S=\dfrac{1}{2}\cdot OA\cdot OB=\dfrac{1}{2}\cdot \left|-1\right|\cdot \left|- \frac{1}{2}\right|=0,3$. <br>Đáp án: 0,3</div></div></div></div><div class="slide-container" id="slide-17"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 13:</span> Cho hàm số $y=x^3- 6 x^{2}+(m-2)x+5$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc nhỏ nhất vuông góc với đường thẳng $y=3 - x$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-17" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 17, 'MTU=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-17" onclick="checkShort(this, 'MTU=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTU=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-17">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=x^3- 6 x^{2}+(m-2)x+5$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc nhỏ nhất vuông góc với đường thẳng $y=3 - x$.<br><br>Lời giải:<br> Ta có $y'=3x^2- 12 x+m-2$.<br><br>Tiếp tuyến có hệ số góc nhỏ nhất ứng với<br><br>$x_0=\dfrac{12}{2\cdot 3}=2$.<br><br>$k_{\min}=y'(2)=m - 14$.<br><br>Tiếp tuyến vuông góc với đường thẳng $y=3 - x$ nên hệ số góc của tiếp tuyến bằng $-\dfrac{1}{-1}=1$.<br><br>$m - 14=1\Rightarrow m=15$. <br>Đáp án: 15</div></div></div></div><div class="slide-container" id="slide-18"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 14:</span> Cho hàm số $y=-x^3+3 x^{2}+(m-1)x-1$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc lớn nhất vuông góc với đường thẳng $y=1 - 2 x$ (kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-18" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 18, 'LTEsNQ==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-18" onclick="checkShort(this, 'LTEsNQ==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'LTEsNQ==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-18">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=-x^3+3 x^{2}+(m-1)x-1$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc lớn nhất vuông góc với đường thẳng $y=1 - 2 x$ (kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Ta có $y'=-3x^2+6 x+m-1$.<br><br>Tiếp tuyến có hệ số góc lớn nhất ứng với<br><br>$x_0=\dfrac{-6}{2\cdot(-3)}=1$.<br><br>$k_{\max}=y'(1)=m + 2$.<br><br>Tiếp tuyến vuông góc với đường thẳng $y=1 - 2 x$ nên hệ số góc của tiếp tuyến bằng $-\dfrac{1}{-2}=\frac{1}{2}$.<br><br>$m + 2=\frac{1}{2}\Rightarrow m=- \frac{3}{2}$. <br>Đáp án: -1,5</div></div></div></div><div class="slide-container" id="slide-19"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 15:</span> Cho hàm số $y=x^3+3mx^2+(m-2)x+3$. Tìm $m$ để tiếp tuyến của đồ thị hàm số tại điểm có hoành độ $x_0=-1$ đi qua điểm $A\left(1;-26\right)$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-19" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 19, 'NA==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-19" onclick="checkShort(this, 'NA==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NA==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-19">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $y=x^3+3mx^2+(m-2)x+3$. Tìm $m$ để tiếp tuyến của đồ thị hàm số tại điểm có hoành độ $x_0=-1$ đi qua điểm $A\left(1;-26\right)$.<br><br>Lời giải:<br> Ta có $y'=6 m x + m + 3 x^{2} - 2$.<br><br>Tại điểm có hoành độ $x_0=-1$, ta có:<br><br>$y'(-1)=1 - 5 m$,<br><br>$y(-1)=2 m + 4$.<br><br>Phương trình tiếp tuyến tại điểm có hoành độ $x_0=-1$ là<br><br>$y=(1 - 5 m)(x+1)+2 m + 4$.<br><br>Vì tiếp tuyến đi qua điểm $A\left(1;-26\right)$ nên<br><br>$-26=(1 - 5 m)\left(1+1\right)+2 m + 4$.<br><br> $\Rightarrow m=4$. <br>Đáp án: 4</div></div></div></div><div class="slide-container" id="slide-20"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 16:</span> Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=2 t^{3} + t^{2} - t + 4$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc của chuyển động tại thời điểm $t=3$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-20" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 20, 'NTk=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-20" onclick="checkShort(this, 'NTk=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NTk=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-20">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=2 t^{3} + t^{2} - t + 4$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc của chuyển động tại thời điểm $t=3$.<br><br>Lời giải:<br> $v(t)=\left(2 t^{3} + t^{2} - t + 4\right)'=6 t^{2} + 2 t - 1.$<br><br>$v(3)=59 $ m/s. <br>Đáp án: 59</div></div></div></div><div class="slide-container" id="slide-21"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 17:</span> Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=3 t^{3} + 2 t^{2} - 3 t + 6$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính gia tốc của chuyển động tại thời điểm $t=3$.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-21" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 21, 'NTg=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-21" onclick="checkShort(this, 'NTg=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NTg=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-21">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=3 t^{3} + 2 t^{2} - 3 t + 6$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính gia tốc của chuyển động tại thời điểm $t=3$.<br><br>Lời giải:<br> $v(t)=\left(3 t^{3} + 2 t^{2} - 3 t + 6\right)'=9 t^{2} + 4 t - 3.$<br><br>$a(t)=\left(9 t^{2} + 4 t - 3\right)'=18 t + 4$.<br><br>$a(3)=58$ $m/s^2$. <br>Đáp án: 58</div></div></div></div><div class="slide-container" id="slide-22"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 18:</span> Một vật đang chuyển động thẳng theo thời gian ${t}$ (tính bằng giây) xác định bởi hàm số $s(t)=\frac{2 t^{3}}{3} + 3 t^{2} - 20 t$ (đơn vị: mét). Tính gia tốc của vật tại thời điểm vận tốc của vật triệt tiêu.</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-22" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 22, 'MTQ=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-22" onclick="checkShort(this, 'MTQ=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTQ=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-22">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một vật đang chuyển động thẳng theo thời gian ${t}$ (tính bằng giây) xác định bởi hàm số $s(t)=\frac{2 t^{3}}{3} + 3 t^{2} - 20 t$ (đơn vị: mét). Tính gia tốc của vật tại thời điểm vận tốc của vật triệt tiêu.<br><br>Lời giải:<br> $v(t)=s'(t)=2 t^{2} + 6 t - 20.$ <br><br>Vận tốc triệt tiêu khi $v(t)=0$:<br><br>$2 t^{2} + 6 t - 20=0 \Rightarrow t=-5$(loại) hoặc $t=2$.<br><br>$a(t)=v'(t)=4 t + 6.$ <br><br>$a(2)=14$. <br>Đáp án: 14</div></div></div></div><div class="slide-container" id="slide-23"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 19:</span> Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=4 t^{3} - 34,3 t^{2} + 99,4 t + 2$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc tại thời điểm gia tốc triệt tiêu (quá trình tính toán các kết quả làm tròn đến hàng phần trăm).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-23" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 23, 'MSwzNg==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-23" onclick="checkShort(this, 'MSwzNg==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MSwzNg==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-23">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=4 t^{3} - 34,3 t^{2} + 99,4 t + 2$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc tại thời điểm gia tốc triệt tiêu (quá trình tính toán các kết quả làm tròn đến hàng phần trăm).<br><br>Lời giải:<br> Vận tốc của chất điểm $v(t)=s'(t)=12 t^{2} - 68,6 t + 99,4$.<br><br>Gia tốc của chất điểm $a(t)=v'(t)=24 t - 68,6$.<br><br>Gia tốc triệt tiêu khi: $a(t)=0\Leftrightarrow 24 t - 68,6=0 \Leftrightarrow t=2,86$.<br><br>Vận tốc lúc đó của chất điểm là: $v\left(2,86\right)=1,36$ (m/s). <br>Đáp án: 1,36</div></div></div></div><div class="slide-container" id="slide-24"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 20:</span> Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=\frac{t^{3}}{3} - \frac{5 t^{2}}{2} + 9 t + 8$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc nhỏ nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-24" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 24, 'Miw4')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-24" onclick="checkShort(this, 'Miw4')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'Miw4')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-24">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=\frac{t^{3}}{3} - \frac{5 t^{2}}{2} + 9 t + 8$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc nhỏ nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Vận tốc của chất điểm $v(t)=s'(t)=t^{2} - 5 t + 9$.<br><br>Vận tốc nhỏ nhất khi $t=-\dfrac{-5}{2.1}=\frac{5}{2}$.<br><br>Vận tốc lúc đó của chất điểm là: $v\left(\frac{5}{2}\right)=2,8$ (m/s). <br>Đáp án: 2,8</div></div></div></div><div class="slide-container" id="slide-25"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 21:</span> Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=- \frac{2 t^{3}}{3} + 5 t^{2} + 14$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc lớn nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-25" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 25, 'MTIsNQ==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-25" onclick="checkShort(this, 'MTIsNQ==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTIsNQ==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-25">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=- \frac{2 t^{3}}{3} + 5 t^{2} + 14$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc lớn nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).<br><br>Lời giải:<br> Vận tốc của chất điểm $v(t)=s'(t)=- 2 t^{2} + 10 t$.<br><br>Vận tốc nhỏ nhất khi $t=-\dfrac{10}{2.(-2)}=\frac{5}{2}$.<br><br>Vận tốc lúc đó của chất điểm là: $v\left(\frac{5}{2}\right)=12,5$ (m/s). <br>Đáp án: 12,5</div></div></div></div><div class="slide-container" id="slide-26"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 22:</span> Cho hàm số $f(x)=\cos(4 x + \frac{2 \pi}{3})$. Số nghiệm thuộc đoạn $[- 9 \pi;9 \pi]$ của phương trình $f'(x)=0$ là</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-26" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 26, 'NTg=')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-26" onclick="checkShort(this, 'NTg=')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NTg=')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-26">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $f(x)=\cos(4 x + \frac{2 \pi}{3})$. Số nghiệm thuộc đoạn $[- 9 \pi;9 \pi]$ của phương trình $f'(x)=0$ là<br><br>Lời giải:<br> $f'(x)=0\Leftrightarrow -4\sin\left(4 x + \frac{2 \pi}{3}\right)=0 \Leftrightarrow 4 x + \frac{2 \pi}{3} = k\pi \Leftrightarrow x=- \frac{\pi}{6}+k\frac{\pi}{4}, k\in \mathbb{Z}$.<br><br>Do $x\in [- 9 \pi;9 \pi]$ nên $- 9 \pi\le - \frac{\pi}{6}+k\frac{\pi}{4} \le 9 \pi \Rightarrow - \frac{106}{3}\le k \le \frac{110}{3}$.<br><br>Có ${58}$ số ${k}$ thỏa mãn nên phương trình có ${58}$ nghiệm.</div></div></div></div><div class="slide-container" id="slide-27"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 23:</span> Cho hàm số $f(x)=\sin \left(x - \frac{\pi}{3}\right)+x$. Số nghiệm thuộc khoảng $(- 4 \pi;4 \pi)$ của phương trình $f'(x)=0$ là</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-27" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 27, 'NA==')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-27" onclick="checkShort(this, 'NA==')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'NA==')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-27">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hàm số $f(x)=\sin \left(x - \frac{\pi}{3}\right)+x$. Số nghiệm thuộc khoảng $(- 4 \pi;4 \pi)$ của phương trình $f'(x)=0$ là<br><br>Lời giải:<br> $f'(x)=0\Leftrightarrow \cos \left(x - \frac{\pi}{3}\right)=-1 \Leftrightarrow x - \frac{\pi}{3} =-\pi+ k2\pi \Leftrightarrow x=- \frac{2 \pi}{3}+k2 \pi, k\in \mathbb{Z}$.<br><br>Do $x\in [- 4 \pi;4 \pi]$ nên $- 4 \pi&lt; - \frac{2 \pi}{3}+k2 \pi &lt; 4 \pi \Rightarrow - \frac{5}{3}&lt; k &lt; \frac{7}{3}$.<br><br>Có ${4}$ số k thỏa mãn nên phương trình có ${4}$ nghiệm.</div></div></div></div><div class="slide-container" id="slide-28"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN III (Trả lời ngắn)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 24:</span> Dân số của một đô thị được cho bởi hàm số $P(t)=C.e^{0,06t}+M$, trong đó ${C, M}$ là các hằng số (đơn vị: nghìn người), thời gian ${t}$ tính bằng năm. Tốc độ biến thiên dân số tại thời điểm $t$ thỏa mãn hệ thức $P'(t)=0,06\cdot P(t)-10,8$ với $t \ge 0$. Biết rằng dân số tại thời điểm ban đầu $(t=0)$ là 395 nghìn người. Sau 9 năm $(t=9)$, dân số của đô thị này tăng thêm khoảng bao nhiêu nghìn người (kết quả làm tròn đến hàng đơn vị)?</div><div class="short-answer-area"><div class="input-group"><input type="text" class="answer-input" id="input-28" placeholder="Nhập kết quả..." onkeyup="handleEnter(event, 28, 'MTU0')"></div></div><div class="actions-area"><button class="btn-action btn-check" id="btn-chk-28" onclick="checkShort(this, 'MTU0')">✓ KIỂM TRA</button><button class="btn-action btn-reveal" onclick="revealShort(this, 'MTU0')">👁 ĐÁP ÁN</button><div class="slide-counter" id="counter-28">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Dân số của một đô thị được cho bởi hàm số $P(t)=C.e^{0,06t}+M$, trong đó ${C, M}$ là các hằng số (đơn vị: nghìn người), thời gian ${t}$ tính bằng năm. Tốc độ biến thiên dân số tại thời điểm $t$ thỏa mãn hệ thức $P'(t)=0,06\cdot P(t)-10,8$ với $t \ge 0$. Biết rằng dân số tại thời điểm ban đầu $(t=0)$ là 395 nghìn người. Sau 9 năm $(t=9)$, dân số của đô thị này tăng thêm khoảng bao nhiêu nghìn người (kết quả làm tròn đến hàng đơn vị)?<br><br>Lời giải:<br> Ta có $P'(t)=0,06Ce^{0,06t}$.<br><br>Xét phương trình:<br>$0,06Ce^{0,06t}=0,06(Ce^{0,06t}+M)-10,8$.<br><br>$\Rightarrow 0,06M-10,8=0 \Rightarrow M=\dfrac{10,8}{0,06}=180$.<br><br>Từ $P(0)=395$ suy ra $C+180=395 \Rightarrow C=215$.<br><br>Vậy $P(t)=215e^{0,06t}+180$.<br><br>$P(9)=215e^{0,54}+180\approx 548,94$ (nghìn).<br><br>Mức tăng dân số sau 9 năm là:<br><br>$P(9)-P(0)\approx 548,94-395=153,94$ (nghìn).<br><br>Làm tròn đến hàng đơn vị: 154 (nghìn người). <br>Đáp án: 154</div></div></div></div>
+</div>
+
+<div id="resultOverlay" class="result-overlay">
+  <div class="result-card">
+    <div class="result-head">
+      <div>
+        <div class="result-title">KẾT QUẢ BÀI LÀM</div>
+        <div id="resultStudentLine" style="margin-top:6px;color:#49627d;font-size:17px;font-weight:700"></div>
+      </div>
+    </div>
+    <div id="resultSummary" class="result-summary"></div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Loại</th>
+            <th>Nội dung trả lời</th>
+            <th>Đáp án đúng</th>
+            <th>Kết quả</th>
+            <th>Điểm</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="returnToHome()">VỀ TRANG CHỦ</button>
+      <button class="result-btn gray" onclick="closeResultOverlay()">Đóng</button>
+      <button class="result-btn primary" onclick="window.print()">In kết quả</button>
+    </div>
+  </div>
+</div>
+
+<div id="rankingOverlay" class="ranking-overlay">
+  <div class="ranking-card">
+    <div class="ranking-head">
+      <div>
+        <div class="ranking-title">BẢNG XẾP HẠNG</div>
+        <div class="ranking-note" id="rankingSourceNote">Nguồn dữ liệu: chưa chọn file lưu kết quả.</div>
+      </div>
+    </div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Học sinh</th>
+            <th>Tổng điểm</th>
+            <th>Lần nộp</th>
+            <th>Thời điểm</th>
+          </tr>
+        </thead>
+        <tbody id="rankingTableBody"></tbody>
+      </table>
+    </div>
+    <div id="rankingEmpty" class="ranking-empty" style="display:none">Chưa có dữ liệu xếp hạng.</div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="closeRankingOverlay()">Đóng</button>
+      <button class="result-btn gray" onclick="selectScoreFile()">Chọn file kết quả</button>
+      <button class="result-btn primary" onclick="createScoreFile()">Tạo file kết quả mới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSlide = 0, slides = [], timerInterval = null, examStarted = false, examSubmitted = false;
+let audioCtx = null;
+const SCORE_FILE_NAME = 'Bang_xep_hang_imath.json';
+let scoreFileHandle = null;
+const MUSIC_FILES = ["music_1.mp3", "music_2.mp3", "music_3.mp3"];
+let bgMusic = null;
+let currentMusicIndex = -1;
+let musicEnabled = true;
+
+function getAudioCtx(){ if(!audioCtx){ const Ctx = window.AudioContext || window.webkitAudioContext; if(Ctx) audioCtx = new Ctx(); } return audioCtx; }
+function playSound(type){
+  const ctx = getAudioCtx(); if(!ctx) return; if(ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+  osc.connect(gain); gain.connect(ctx.destination);
+  if(type === 'correct'){ osc.type='sine'; osc.frequency.setValueAtTime(800,now); osc.frequency.exponentialRampToValueAtTime(1200,now+.1); gain.gain.setValueAtTime(.35,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else if(type === 'wrong'){ osc.type='sawtooth'; osc.frequency.setValueAtTime(180,now); osc.frequency.exponentialRampToValueAtTime(110,now+.18); gain.gain.setValueAtTime(.28,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else { osc.type='square'; osc.frequency.setValueAtTime(420,now); gain.gain.setValueAtTime(.25,now); gain.gain.exponentialRampToValueAtTime(.01,now+.4); }
+  osc.start(now); osc.stop(now+.4);
+}
+
+function setupBackgroundMusic(){
+  bgMusic = document.getElementById('bgMusic');
+  if(!bgMusic) return;
+  bgMusic.volume = 0.35;
+  bgMusic.addEventListener('ended', ()=>{
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic();
+    }
+  });
+  bgMusic.addEventListener('error', ()=>{
+    console.log('Không phát được file nhạc:', bgMusic?.src || '');
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic(true);
+    }
+  });
+}
+function stopBackgroundMusic(){
+  if(!bgMusic) return;
+  try{ bgMusic.pause(); }catch(e){}
+  try{ bgMusic.currentTime = 0; }catch(e){}
+}
+function playRandomBackgroundMusic(forceDifferent=false){
+  if(!musicEnabled) return;
+  if(!bgMusic) setupBackgroundMusic();
+  if(!bgMusic) return;
+  const files = Array.isArray(MUSIC_FILES) ? MUSIC_FILES.filter(Boolean) : [];
+  if(!files.length) return;
+  let idx = Math.floor(Math.random() * files.length);
+  if(forceDifferent && files.length > 1 && idx === currentMusicIndex){
+    idx = (idx + 1 + Math.floor(Math.random() * (files.length - 1))) % files.length;
+  }
+  currentMusicIndex = idx;
+  const chosen = files[idx];
+  bgMusic.src = encodeURI(chosen);
+  bgMusic.load();
+  const p = bgMusic.play();
+  if(p && typeof p.then === 'function'){
+    p.catch(err => console.log('Trình duyệt chặn phát nhạc hoặc không tìm thấy file:', chosen, err));
+  }
+}
+
+function normalizeAnswer(v){ return String(v ?? '').trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.'); }
+function decodeB64(b64){ try{return decodeURIComponent(escape(atob(b64 || '')));}catch(e){return '';}}
+function escapeHtml(str){ return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+function getExamId(){
+  const title = document.title || 'Game';
+  return title.replace(/\.html?$/i,'').trim() || 'Game';
+}
+function getLocalRankingKey(){ return 'imath_ranking_' + getExamId(); }
+function safeJsonParse(raw, fallback){ try{ return JSON.parse(raw); }catch(e){ return fallback; } }
+function normalizeRankingRecords(records){
+  if(!Array.isArray(records)) return [];
+  return records.map((r, idx) => ({
+    student: String(r?.student || 'Chưa rõ').trim() || 'Chưa rõ',
+    totalScore: Number(r?.totalScore || 0),
+    submittedAt: String(r?.submittedAt || ''),
+    examId: String(r?.examId || getExamId()),
+    attemptId: String(r?.attemptId || `${Date.now()}_${idx}`),
+    details: Array.isArray(r?.details) ? r.details : []
+  }));
+}
+function compareRanking(a,b){
+  if((b.totalScore||0) !== (a.totalScore||0)) return (b.totalScore||0) - (a.totalScore||0);
+  const ta = Date.parse(a.submittedAt) || 0, tb = Date.parse(b.submittedAt) || 0;
+  return ta - tb;
+}
+function getStoredRankingLocal(){ return normalizeRankingRecords(safeJsonParse(localStorage.getItem(getLocalRankingKey()) || '[]', [])); }
+function setStoredRankingLocal(records){ localStorage.setItem(getLocalRankingKey(), JSON.stringify(normalizeRankingRecords(records))); }
+
+async function readScoreRecordsFromHandle(){
+  if(!scoreFileHandle) return null;
+  const file = await scoreFileHandle.getFile();
+  const txt = await file.text();
+  return normalizeRankingRecords(safeJsonParse(txt || '[]', []));
+}
+async function writeScoreRecordsToHandle(records){
+  if(!scoreFileHandle) return false;
+  const writable = await scoreFileHandle.createWritable();
+  await writable.write(JSON.stringify(normalizeRankingRecords(records), null, 2));
+  await writable.close();
+  return true;
+}
+async function ensureHandlePermission(mode='readwrite'){
+  if(!scoreFileHandle) return false;
+  if((await scoreFileHandle.queryPermission({mode})) === 'granted') return true;
+  return (await scoreFileHandle.requestPermission({mode})) === 'granted';
+}
+async function selectScoreFile(){
+  if(!window.showOpenFilePicker){
+    alert('Trình duyệt này không hỗ trợ chọn file kết quả. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    const [handle] = await window.showOpenFilePicker({
+      multiple:false,
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    scoreFileHandle = handle;
+    await ensureHandlePermission('readwrite');
+    const records = await readScoreRecordsFromHandle();
+    if(records === null){
+      await writeScoreRecordsToHandle([]);
+    }
+    updateRankingSourceNote();
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function createScoreFile(){
+  if(!window.showSaveFilePicker){
+    alert('Trình duyệt này không hỗ trợ tạo file kết quả trực tiếp. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    scoreFileHandle = await window.showSaveFilePicker({
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    await ensureHandlePermission('readwrite');
+    await writeScoreRecordsToHandle([]);
+    updateRankingSourceNote();
+    alert('Đã tạo file kết quả. Thầy/cô nên lưu file này cùng thư mục chứa Game.html.');
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function loadRankingRecords(){
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle();
+      if(fileRecords) return fileRecords.filter(r => (r.examId || getExamId()) === getExamId());
+    }catch(err){}
+  }
+  return getStoredRankingLocal();
+}
+async function saveRankingRecord(record){
+  const localRecords = getStoredRankingLocal();
+  localRecords.push(record);
+  setStoredRankingLocal(localRecords);
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle() || [];
+      fileRecords.push(record);
+      await writeScoreRecordsToHandle(fileRecords);
+    }catch(err){
+      console.warn('Không ghi được file kết quả:', err);
+    }
+  }
+}
+function updateRankingSourceNote(){
+  const el = document.getElementById('rankingSourceNote');
+  if(!el) return;
+  if(scoreFileHandle){
+    el.textContent = 'Nguồn dữ liệu: file ' + (scoreFileHandle.name || SCORE_FILE_NAME) + '.';
+  }else{
+    el.textContent = 'Nguồn dữ liệu: bộ nhớ trình duyệt trên máy này. Muốn lưu chung thư mục Game.html, hãy bấm “Tạo file kết quả mới” hoặc “Chọn file kết quả”.';
+  }
+}
+function formatDateTimeDisplay(v){
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d.getTime())) return String(v);
+  return d.toLocaleString('vi-VN');
+}
+function buildRankingTable(records){
+  const body = document.getElementById('rankingTableBody');
+  const empty = document.getElementById('rankingEmpty');
+  if(!body || !empty) return;
+  const sorted = [...records].sort(compareRanking);
+  if(!sorted.length){
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  body.innerHTML = sorted.map((r, idx) => {
+    const rank = idx + 1;
+    const rankCls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+    return `<tr>
+      <td><span class="rank-badge ${rankCls}">${rank}</span></td>
+      <td>${escapeHtml(r.student || 'Chưa rõ')}</td>
+      <td><b>${formatScore(Number(r.totalScore || 0))}</b></td>
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(formatDateTimeDisplay(r.submittedAt))}</td>
+    </tr>`;
+  }).join('');
+}
+async function openRankingBoard(){
+  updateRankingSourceNote();
+  const records = await loadRankingRecords();
+  buildRankingTable(records);
+  document.getElementById('rankingOverlay').classList.add('show');
+}
+function closeRankingOverlay(){ document.getElementById('rankingOverlay').classList.remove('show'); }
+
+function startExam(){
+  const inp = document.getElementById('studentNameInput');
+  const name = (inp.value || '').trim();
+  if(!name){ inp.focus(); inp.style.borderColor = '#ef4444'; return; }
+  localStorage.setItem('imath_student_name', name);
+  document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + name;
+  document.body.classList.remove('before-start');
+  document.getElementById('startScreen').style.display = 'none';
+  examStarted = true;
+  setupBackgroundMusic();
+  playRandomBackgroundMusic();
+  renderSlide(0);
+  updateProgress();
+}
+
+function renderSlide(i){
+  const all = document.querySelectorAll('.slide-container');
+  if(!all.length) return;
+  currentSlide = Math.max(0, Math.min(i, all.length - 1));
+  all.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+  all.forEach((s, idx) => { const c = s.querySelector('.slide-counter'); if(c) c.textContent = `Câu ${idx + 1} / ${all.length}`; });
+  updateProgress();
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([all[currentSlide]]).catch(()=>{});
+}
+function nextSlide(){ if(!examStarted) return; renderSlide(currentSlide + 1); }
+function prevSlide(){ if(!examStarted) return; renderSlide(currentSlide - 1); }
+function changeFontSize(delta){
+  const root = document.documentElement; const styles = getComputedStyle(root);
+  const base = parseFloat(styles.getPropertyValue('--base-size')) || 32;
+  const opt = parseFloat(styles.getPropertyValue('--opt-size')) || 28;
+  root.style.setProperty('--base-size', Math.max(16, base + delta) + 'px');
+  root.style.setProperty('--opt-size', Math.max(14, opt + delta) + 'px');
+}
+function startTimer(el){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); return; }
+  let timeLeft = parseInt(el.getAttribute('data-time') || '60', 10);
+  el.classList.add('running');
+  timerInterval = setInterval(()=>{
+    timeLeft -= 1;
+    if(timeLeft < 0){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); el.textContent = '⏰ Hết giờ'; playSound('timeup'); return; }
+    const mm = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    const ss = String(timeLeft % 60).padStart(2,'0');
+    el.textContent = `⏳ ${mm}:${ss}`;
+    el.setAttribute('data-time', String(timeLeft));
+  }, 1000);
+}
+function editTimer(el){
+  const raw = prompt('Nhập số phút cho bộ đếm giờ:', '1');
+  if(raw === null) return;
+  const minutes = Math.max(1, parseInt(raw, 10) || 1); const seconds = minutes * 60;
+  el.setAttribute('data-time', String(seconds));
+  el.textContent = `⏳ Bắt đầu (${String(minutes).padStart(2,'0')}:00)`;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); }
+}
+function showFeedback(ok, slide){
+  let pop = slide.querySelector('.feedback-popup');
+  if(!pop){ pop = document.createElement('div'); pop.className = 'feedback-popup'; pop.innerHTML = '<div class="emoji"></div><div class="message"></div>'; slide.appendChild(pop); }
+  pop.className = 'feedback-popup ' + (ok ? 'correct' : 'wrong');
+  pop.querySelector('.emoji').textContent = ok ? '🎉' : '❌';
+  pop.querySelector('.message').textContent = ok ? 'Đã lưu lựa chọn' : 'Đã lưu lựa chọn';
+  requestAnimationFrame(()=>pop.classList.add('pop')); setTimeout(()=>pop.classList.remove('pop'), 650);
+}
+function checkChoice(btn, isCorrect){
+  const slide = btn.closest('.slide-container'); if(!slide || examSubmitted) return;
+  slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer'));
+  btn.classList.add('selected-answer');
+  slide.dataset.answered = 'true';
+  showFeedback(true, slide);
+  updateProgress();
+}
+function revealAnswerMC(btn){
+  const slide = btn.closest('.slide-container');
+  const corr = slide.querySelector('.btn-option[data-correct="true"]');
+  if(corr) corr.classList.add('correct');
+  const selected = slide.querySelector('.btn-option.selected-answer');
+  if(selected && selected !== corr) selected.classList.add('wrong');
+}
+function checkTF(btn, userChoice){
+  const row = btn.closest('.tf-row'); const slide = btn.closest('.slide-container'); if(!row || examSubmitted) return;
+  row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong'));
+  btn.classList.add('selected-answer');
+  row.dataset.userChoice = String(userChoice);
+  const allRows = slide.querySelectorAll('.tf-row');
+  const done = Array.from(allRows).every(r => ['true','false'].includes(r.dataset.userChoice));
+  if(done) slide.dataset.answered = 'true';
+  showFeedback(true, slide); updateProgress();
+}
+function revealAnswerTF(btn){
+  const slide = btn.closest('.slide-container');
+  slide.querySelectorAll('.tf-row').forEach(row => {
+    const isTrue = row.getAttribute('data-correct') === 'true';
+    row.querySelectorAll('.btn-tf').forEach(b => {
+      if(b.innerText==='Đ' && isTrue) b.classList.add('reveal-true');
+      if(b.innerText==='S' && !isTrue) b.classList.add('reveal-false');
+    });
+    const selected = row.querySelector('.btn-tf.selected-answer');
+    if(selected){
+      const chosen = selected.innerText.trim() === 'Đ';
+      selected.classList.add(chosen === isTrue ? 'user-correct' : 'user-wrong');
+    }
+  });
+}
+function checkShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const inp = slide.querySelector('input'); if(!inp || examSubmitted) return;
+  slide.dataset.answered = normalizeAnswer(inp.value) ? 'true' : 'false';
+  showFeedback(true, slide); updateProgress();
+}
+function revealShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const input = slide.querySelector('input');
+  if(input) input.value = decodeB64(b64);
+}
+function toggleExpl(btn){ const box = btn.closest('.slide-container').querySelector('.explanation-box'); box.style.display = box.style.display==='block' ? 'none' : 'block'; }
+function handleEnter(e, id, b64){ if (e.key === 'Enter') checkShort(document.getElementById('btn-chk-'+id), b64); }
+function initSlides(data){ slides = Array.isArray(data) ? data : []; renderSlide(0); updateProgress(); }
+function initImageZoom(){ document.querySelectorAll('.real-image').forEach(img => img.addEventListener('wheel', function(e){ e.preventDefault(); let h = img.clientHeight; let delta = e.deltaY < 0 ? 40 : -40; let nh = h + delta; if(nh >= 150 && nh <= 1200){ img.style.maxHeight='none'; img.style.height = nh + 'px'; img.style.width='auto'; } })); }
+function updateProgress(){
+  const total = slides.length; let answered = 0;
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const type = slides[idx]?.type;
+    let ok = false;
+    if(type === 'mc') ok = !!slide.querySelector('.btn-option.selected-answer');
+    else if(type === 'tf') ok = Array.from(slide.querySelectorAll('.tf-row')).every(r => ['true','false'].includes(r.dataset.userChoice));
+    else if(type === 'short') ok = !!normalizeAnswer(slide.querySelector('input')?.value || '');
+    if(ok) answered += 1;
+  });
+  const el = document.getElementById('progressBadge'); if(el) el.textContent = `📝 Tiến độ: ${answered}/${total} câu`;
+}
+function getMcUserAnswer(slide){ const sel = slide.querySelector('.btn-option.selected-answer'); return sel ? (sel.querySelector('.opt-badge')?.textContent || '').trim() : 'Chưa trả lời'; }
+function getMcCorrectAnswer(slide){ const corr = slide.querySelector('.btn-option[data-correct="true"]'); return corr ? (corr.querySelector('.opt-badge')?.textContent || '').trim() : ''; }
+function getTfUserAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.userChoice === 'true' ? 'Đ' : row.dataset.userChoice === 'false' ? 'S' : '?'}`).join(' | '); }
+function getTfCorrectAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.correct === 'true' ? 'Đ' : 'S'}`).join(' | '); }
+function scoreTf(slide){ let score = 0; slide.querySelectorAll('.tf-row').forEach(row => { const chosen = row.dataset.userChoice; const correct = row.dataset.correct; const selected = row.querySelector('.btn-tf.selected-answer'); if(selected){ const ok = chosen === correct; selected.classList.add(ok ? 'user-correct' : 'user-wrong'); if(ok) score += 0.25; } }); return score; }
+function formatScore(num){ return (Math.round(num * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ','); }
+function submitExam(){
+  if(!examStarted || examSubmitted) return;
+  const total = slides.length;
+  const answered = document.getElementById('progressBadge')?.textContent || '';
+  const sure = confirm(`Bạn có chắc muốn nộp bài không?\n${answered}`);
+  if(!sure) return;
+  examSubmitted = true; document.body.classList.remove('before-submit'); document.body.classList.add('after-submit');
+  let totalScore = 0, details = [];
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const meta = slides[idx] || {}; let score = 0, userAns = 'Chưa trả lời', correctAns = '', result = false, typeLabel = '';
+    if(meta.type === 'mc'){
+      typeLabel = 'Trắc nghiệm'; userAns = getMcUserAnswer(slide); correctAns = getMcCorrectAnswer(slide);
+      const sel = slide.querySelector('.btn-option.selected-answer'); const corr = slide.querySelector('.btn-option[data-correct="true"]');
+      if(corr) corr.classList.add('correct'); if(sel && sel !== corr) sel.classList.add('wrong');
+      result = !!sel && !!corr && sel === corr; score = result ? 1 : 0;
+    }else if(meta.type === 'tf'){
+      typeLabel = 'Đúng-Sai'; userAns = getTfUserAnswer(slide); correctAns = getTfCorrectAnswer(slide);
+      score = scoreTf(slide); result = Math.abs(score - 1) < 1e-9;
+    }else{
+      typeLabel = 'Trả lời ngắn';
+      const input = slide.querySelector('input'); const user = normalizeAnswer(input?.value || ''); const corr = normalizeAnswer(meta.correct_answer || '');
+      userAns = (input?.value || '').trim() || 'Chưa trả lời'; correctAns = meta.correct_answer || '';
+      result = !!corr && user === corr; score = result ? 1 : 0;
+      if(input){ input.style.borderColor = result ? '#22c55e' : '#ef4444'; if(!result && meta.correct_answer) input.value = input.value || ''; }
+    }
+    totalScore += score;
+    details.push({ stt: idx + 1, typeLabel, userAns, correctAns, result, score });
+  });
+  buildResult(details, totalScore);
+  const resultRecord = {
+    student: localStorage.getItem('imath_student_name') || '',
+    totalScore,
+    submittedAt: new Date().toISOString(),
+    examId: getExamId(),
+    attemptId: 'attempt_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    details
+  };
+  localStorage.setItem('imath_last_result', JSON.stringify(resultRecord));
+  saveRankingRecord(resultRecord);
+  document.getElementById('floatingSubmitBtn').style.display = 'none';
+}
+function buildResult(details, totalScore){
+  const name = localStorage.getItem('imath_student_name') || 'Chưa rõ';
+  document.getElementById('resultStudentLine').textContent = `Học sinh: ${name}`;
+  const mcCount = slides.filter(x => x.type === 'mc').length;
+  const tfCount = slides.filter(x => x.type === 'tf').length;
+  const saCount = slides.filter(x => x.type === 'short').length;
+  document.getElementById('resultSummary').innerHTML = `
+    <div class="summary-box"><div class="k">Học sinh</div><div class="v" style="font-size:20px">${escapeHtml(name)}</div></div>
+    <div class="summary-box"><div class="k">Tổng điểm</div><div class="v">${formatScore(totalScore)}</div></div>
+    <div class="summary-box"><div class="k">Số câu TN</div><div class="v">${mcCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu Đ-S</div><div class="v">${tfCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu TLN</div><div class="v">${saCount}</div></div>
+    <div class="summary-box"><div class="k">Thời điểm nộp</div><div class="v" style="font-size:20px">${escapeHtml(new Date().toLocaleString('vi-VN'))}</div></div>`;
+  document.getElementById('resultTableBody').innerHTML = details.map(d => `
+    <tr>
+      <td>${d.stt}</td>
+      <td>${escapeHtml(d.typeLabel)}</td>
+      <td>${escapeHtml(d.userAns)}</td>
+      <td>${escapeHtml(d.correctAns)}</td>
+      <td>${d.result ? '<span class="badge-ok">Đúng</span>' : '<span class="badge-no">Sai</span>'}</td>
+      <td>${formatScore(d.score)}</td>
+    </tr>`).join('');
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResultOverlay(){ document.getElementById('resultOverlay').classList.remove('show'); }
+function returnToHome(){
+  closeResultOverlay();
+  closeRankingOverlay();
+  examStarted = false;
+  examSubmitted = false;
+  currentSlide = 0;
+  stopBackgroundMusic();
+  document.body.classList.add('before-start','before-submit');
+  document.body.classList.remove('after-submit');
+  const startScreen = document.getElementById('startScreen');
+  if(startScreen) startScreen.style.display = 'flex';
+  const submitBtn = document.getElementById('floatingSubmitBtn');
+  if(submitBtn) submitBtn.style.display = '';
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    slide.classList.remove('active');
+    slide.dataset.answered = 'false';
+    slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer','correct','wrong','disabled'));
+    slide.querySelectorAll('.tf-row').forEach(row => {
+      delete row.dataset.userChoice;
+      row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong','reveal-true','reveal-false'));
+    });
+    slide.querySelectorAll('input.answer-input, .short-answer-area input').forEach(inp => {
+      inp.value = '';
+      inp.style.borderColor = '#cdddeb';
+    });
+    slide.querySelectorAll('.explanation-box').forEach(box => box.style.display = 'none');
+  });
+  const timers = document.querySelectorAll('.timer');
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  timers.forEach(el => {
+    el.classList.remove('running');
+    el.setAttribute('data-time','60');
+    el.textContent = '⏳ Bắt đầu (01:00)';
+  });
+  updateProgress();
+  const savedName = localStorage.getItem('imath_student_name') || '';
+  const input = document.getElementById('studentNameInput');
+  if(input){ input.value = ''; input.focus(); }
+  const badge = document.getElementById('studentBadge');
+  if(badge) badge.textContent = '👤 Học sinh: Chưa nhập';
+}
+
+let touchStartX = 0, touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+document.addEventListener('touchend', e => { if(document.activeElement?.tagName === 'INPUT') return; touchEndX = e.changedTouches[0].screenX; let diff = touchStartX - touchEndX; if (Math.abs(diff) > 60) { if (diff > 0) nextSlide(); else prevSlide(); } }, {passive: true});
+document.addEventListener('keydown', e => { if(!examStarted) return; if(e.key === 'ArrowRight') nextSlide(); if(e.key === 'ArrowLeft') prevSlide(); });
+window.addEventListener('DOMContentLoaded', function(){
+  try {
+    const savedName = localStorage.getItem('imath_student_name') || '';
+    document.getElementById('studentNameInput').value = savedName;
+    document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + (savedName || 'Chưa nhập');
+    updateRankingSourceNote();
+    const data = [{"title": "Câu 1", "part": 1, "type": "mc", "content": "Cho hàm số $y=- 5 x^{3} - 3 x^{2} - 5 x - 4$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x_0=5$ có hệ số góc k bằng.", "images": [], "explanation": "Cho hàm số $y=- 5 x^{3} - 3 x^{2} - 5 x - 4$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x_0=5$ có hệ số góc k bằng.\n\nA. ${k=-5}$.\t   B. ${k=26}$.\t    C. *${k=-410}$.\t     D. ${k=19}$.\n\nLời giải:\n Chọn C\nTa có: $f'(x)=- 15 x^{2} - 6 x - 5 \\Rightarrow k=f'(5)=-410$. \n\n", "options": [{"label": "A", "text": "${k=-5}$.", "is_correct": false}, {"label": "B", "text": "${k=26}$.", "is_correct": false}, {"label": "C", "text": "${k=-410}$.", "is_correct": true}, {"label": "D", "text": "${k=19}$.", "is_correct": false}], "correct_answer": "", "image_paths": [], "image_lookup": {}}, {"title": "Câu 2", "part": 1, "type": "mc", "content": "Cho hàm số $y=\\frac{- 2 x - 2}{x}$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x=4$ có hệ số góc bằng", "images": [], "explanation": "Cho hàm số $y=\\frac{- 2 x - 2}{x}$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm có hoành độ $x=4$ có hệ số góc bằng\nA. *${\\frac{1}{8}}$.\t   B. ${\\frac{1}{2}}$.\t    C. ${- \\frac{8}{5}}$.\t     D. ${- \\frac{5}{2}}$.\n\nLời giải:\n Chọn A \n Ta có: $f'(x)=\\frac{2}{x^{2}}$\n\nHệ số góc của tiếp tuyến: $f'(4)=\\frac{1}{8}$. \n\n", "options": [{"label": "A", "text": "${\\frac{1}{8}}$.", "is_correct": true}, {"label": "B", "text": "${\\frac{1}{2}}$.", "is_correct": false}, {"label": "C", "text": "${- \\frac{8}{5}}$.", "is_correct": false}, {"label": "D", "text": "${- \\frac{5}{2}}$.", "is_correct": false}], "correct_answer": "", "image_paths": [], "image_lookup": {}}, {"title": "Câu 3", "part": 1, "type": "mc", "content": "Cho hàm số $y=x^{2} - 4 x + 4$. Viết phương trình tiếp tuyến của đồ thị hàm số đã cho tại điểm $B(-3;25)$.", "images": [], "explanation": "Cho hàm số $y=x^{2} - 4 x + 4$. Viết phương trình tiếp tuyến của đồ thị hàm số đã cho tại điểm $B(-3;25)$.\n\nA. $y=- 9 x$.\t   B. *$y=- 10 x - 5$.\t    C. $y=55 - 10 x$.\t     D. $y=25 - 10 x$.\n\nLời giải:\n Chọn B\nTa có: $f'(x)=2 x - 4 \\Rightarrow f'(-3)=-10$.\n\nPhương trình tiếp tuyến là: $y=-10(x+3)+25 \\Leftrightarrow $ $y=- 10 x - 5$. \n\n", "options": [{"label": "A", "text": "$y=- 9 x$.", "is_correct": false}, {"label": "B", "text": "$y=- 10 x - 5$.", "is_correct": true}, {"label": "C", "text": "$y=55 - 10 x$.", "is_correct": false}, {"label": "D", "text": "$y=25 - 10 x$.", "is_correct": false}], "correct_answer": "", "image_paths": [], "image_lookup": {}}, {"title": "Câu 4", "part": 1, "type": "mc", "content": "Cho hàm số $y=2 x^{3} - 2 x^{2} + 2 x - 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${H}$ có hoành độ bằng ${5}$ có phương trình là", "images": [], "explanation": "Cho hàm số $y=2 x^{3} - 2 x^{2} + 2 x - 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${H}$ có hoành độ bằng ${5}$ có phương trình là\n\nA. $y=132 x + 208$.\t   B. $y=133 x$.\t    C. $y=132 x + 868$.\t     D. *$y=132 x - 452$.\n\nLời giải:\n Chọn D\nTa có: $f'(x)=6 x^{2} - 4 x + 2 \\Rightarrow f'(5)=132$.\n\n$x_0=5\\Rightarrow y_0=f(5)=208$.\n\nPhương trình tiếp tuyến là: $y=132(x-5)+208 \\Leftrightarrow $ $y=132 x - 452$. \n\n", "options": [{"label": "A", "text": "$y=132 x + 208$.", "is_correct": false}, {"label": "B", "text": "$y=133 x$.", "is_correct": false}, {"label": "C", "text": "$y=132 x + 868$.", "is_correct": false}, {"label": "D", "text": "$y=132 x - 452$.", "is_correct": true}], "correct_answer": "", "image_paths": [], "image_lookup": {}}, {"title": "Câu 5", "part": 1, "type": "mc", "content": "Cho hàm số $y=- 2 x^{2} - 4 x + 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${P}$ có tung độ bằng ${-28}$ có phương trình là", "images": [], "explanation": "Cho hàm số $y=- 2 x^{2} - 4 x + 2$. Tiếp tuyến của đồ thị hàm số đã cho tại điểm ${P}$ có tung độ bằng ${-28}$ có phương trình là\n\nA. $y=22 - 16 x$.\t   B. $y=16 x + 50$.\n    C. *$y=16 x + 52, y=20 - 16 x$.\t     D. $y=16 x + 53, y=20 - 16 x$.\n\nLời giải:\n Chọn C\nXét phương trình: $- 2 x^{2} - 4 x + 2=-28 \\Rightarrow x=-5,x=3$.\n\n$f'(x)=- 4 x - 4 \\Rightarrow f'(-5)=16, f'(3)=-16$.\n\nPhương trình tiếp tuyến là: $y=16 x + 52$ hoặc $y=20 - 16 x$. \n\n", "options": [{"label": "A", "text": "$y=22 - 16 x$.", "is_correct": false}, {"label": "B", "text": "$y=16 x + 50$.", "is_correct": false}, {"label": "C", "text": "$y=16 x + 52, y=20 - 16 x$.", "is_correct": true}, {"label": "D", "text": "$y=16 x + 53, y=20 - 16 x$.", "is_correct": false}], "correct_answer": "", "image_paths": [], "image_lookup": {}}, {"title": "Câu 1", "part": 3, "type": "short", "content": "Cho hàm số $y=- 2 x^{2} - 4 x + 6$. Biết một tiếp tuyến của đồ thị hàm số có hệ số góc $k=-20$ có phương trình dạng $y=ax+b$. Tính $- a + 3 b$.", "images": [], "explanation": "Cho hàm số $y=- 2 x^{2} - 4 x + 6$. Biết một tiếp tuyến của đồ thị hàm số có hệ số góc $k=-20$ có phương trình dạng $y=ax+b$. Tính $- a + 3 b$.\n\nLời giải:\n Xét phương trình $y'=-20\\Leftrightarrow - 4 x - 4=-20 \\Rightarrow x=4$.\n\n Với $x=4\\Rightarrow y=f(4)=-42$.\n\n Phương trình tiếp tuyến là: $y=-20(x-4)-42\\Leftrightarrow y=-20x+38$.\n\n Do đó: $- a + 3 b=134$. \nĐáp án: 134\n\n", "options": [], "correct_answer": "134", "image_paths": [], "image_lookup": {}}, {"title": "Câu 2", "part": 3, "type": "short", "content": "Cho hàm số $y=\\frac{x^{3}}{3} - \\frac{x^{2}}{2} - 5 x - 2$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=-5$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$(kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho hàm số $y=\\frac{x^{3}}{3} - \\frac{x^{2}}{2} - 5 x - 2$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=-5$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$(kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Xét phương trình:\n\n $y'=-5\\Leftrightarrow x^{2} - x - 5=-5 \\Leftrightarrow x^{2} - x=0 \\Rightarrow x=0,x=1$.\n\n Với $x=0\\Rightarrow y=f(0)=-2$.\n\n Phương trình tiếp tuyến là: $y=-5(x-0)-2\\Leftrightarrow y=-5x-2$.\n\n Với $x=1\\Rightarrow y=f(1)=- \\frac{43}{6}$.\n\n Phương trình tiếp tuyến là: $y=-5(x-1)- \\frac{43}{6}\\Leftrightarrow y=-5x- \\frac{13}{6}$.\n\n Do đó: $|b_1+b_2|=|-2- \\frac{13}{6}|=\\frac{25}{6}=4,2$. \nĐáp án: 4,2\n\n", "options": [], "correct_answer": "4,2", "image_paths": [], "image_lookup": {}}, {"title": "Câu 3", "part": 3, "type": "short", "content": "Cho hàm số $y=2 x^{3} - x^{2} + x + 5$ có đồ thị $(C)$. Tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ có phương trình dạng $y=ax+b$. Tính $a+b$.", "images": [], "explanation": "Cho hàm số $y=2 x^{3} - x^{2} + x + 5$ có đồ thị $(C)$. Tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ có phương trình dạng $y=ax+b$. Tính $a+b$.\n\nLời giải:\n Ta có $y'=6 x^{2} - 2 x + 1$.\n\nTại $x_0=-1$, ta có:\n\n$y'(-1)=9$.\n\n$y_0=f(-1)=1$.\n\nPhương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ là:\n\n$y=9(x+1)+1$.\n\n$\\Rightarrow y=9x+10$.\n\nSuy ra $a+b=19$. \nĐáp án: 19\n\n", "options": [], "correct_answer": "19", "image_paths": [], "image_lookup": {}}, {"title": "Câu 4", "part": 3, "type": "short", "content": "Cho hàm số $y=- 5 x^{3} - 4 x^{2} + 4 x + 1$ có đồ thị là $\\left(C\\right)$. Tìm hệ số góc lớn nhất của tiếp tuyến tại một điểm ${M}$ trên đồ thị $\\left(C\\right)$(kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho hàm số $y=- 5 x^{3} - 4 x^{2} + 4 x + 1$ có đồ thị là $\\left(C\\right)$. Tìm hệ số góc lớn nhất của tiếp tuyến tại một điểm ${M}$ trên đồ thị $\\left(C\\right)$(kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Ta có đạo hàm: $y'=- 15 x^{2} - 8 x + 4$.\n\nHệ số góc tiếp tuyến là: $k=y'$.\n\nXét $k=- 15 x^{2} - 8 x + 4$ là tam thức bậc hai, có hệ số $a=-15<0$ nên đạt giá trị lớn nhất tại\n$x=\\dfrac{--8}{2\\cdot -15}=- \\frac{4}{15}$.\n\nKhi đó:\n$k_{max}=\\frac{76}{15}=5,1$. \nĐáp án: 5,1\n\n", "options": [], "correct_answer": "5,1", "image_paths": [], "image_lookup": {}}, {"title": "Câu 5", "part": 3, "type": "short", "content": "Cho đường cong $(C):y=\\frac{2 x + 5}{- x - 3}$. Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x=-5$có dạng $y=ax+b$. Tính $a+b$.", "images": [], "explanation": "Cho đường cong $(C):y=\\frac{2 x + 5}{- x - 3}$. Phương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x=-5$có dạng $y=ax+b$. Tính $a+b$.\n\nLời giải:\n Với $x=-5\\Rightarrow y_0=- \\frac{5}{2}$.\n\nĐạo hàm: $y'=\\dfrac{-1}{\\left(- x - 3\\right)^{2} }$. \n\n$y'(-5)=- \\frac{1}{4}$. \n\nTiếp tuyến: $y=- \\frac{1}{4}(x+5)- \\frac{5}{2}$. \n\n$\\Rightarrow y=- \\frac{1}{4}x- \\frac{15}{4}$. \n\n$a+b=-4$. \nĐáp án: -4\n\n", "options": [], "correct_answer": "-4", "image_paths": [], "image_lookup": {}}, {"title": "Câu 6", "part": 3, "type": "short", "content": "Cho đường cong $(C):y=\\frac{2 x + 1}{- 2 x - 2}$. Phương trình tiếp tuyến của $(C)$ tại điểm có tung độ bằng $- \\frac{5}{6}$ có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho đường cong $(C):y=\\frac{2 x + 1}{- 2 x - 2}$. Phương trình tiếp tuyến của $(C)$ tại điểm có tung độ bằng $- \\frac{5}{6}$ có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Với $y=- \\frac{5}{6}\\Rightarrow \\frac{2 x + 1}{- 2 x - 2}=- \\frac{5}{6}\\Rightarrow x_0=2$.\n\nĐạo hàm: $y'=\\dfrac{-2}{\\left(- 2 x - 2\\right)^{2} }$. \n\n$y'(2)=- \\frac{1}{18}$. \n\nTiếp tuyến: $y=- \\frac{1}{18}(x-2)- \\frac{5}{6}$. \n\n$\\Rightarrow y=- \\frac{1}{18}x- \\frac{13}{18}$. \n\n$a+b=-0,8$. \nĐáp án: -0,8\n\n", "options": [], "correct_answer": "-0,8", "image_paths": [], "image_lookup": {}}, {"title": "Câu 7", "part": 3, "type": "short", "content": "Cho đường cong $(C):y=\\frac{5 x + 5}{3 x - 5}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục hoành có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho đường cong $(C):y=\\frac{5 x + 5}{3 x - 5}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục hoành có dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Ta có $y=0 \\Rightarrow 5x+5=0 \\Rightarrow x_0=-1$.\n\nĐạo hàm: $y'=\\dfrac{-40}{\\left(3 x - 5\\right)^{2} }$. \n\n$y'(-1)=- \\frac{5}{8}$. \n\nTiếp tuyến: $y=- \\frac{5}{8}(x+1)$. \n\n$\\Rightarrow y=- \\frac{5}{8}x- \\frac{5}{8}$. \n\n$a+b=-1,3$. \nĐáp án: -1,3\n\n", "options": [], "correct_answer": "-1,3", "image_paths": [], "image_lookup": {}}, {"title": "Câu 8", "part": 3, "type": "short", "content": "Cho đường cong $(C):y=\\frac{3 - 4 x}{1 - 3 x}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục tung có dạng $y=ax+b$. Tính $a+b$.", "images": [], "explanation": "Cho đường cong $(C):y=\\frac{3 - 4 x}{1 - 3 x}$. Phương trình tiếp tuyến của $(C)$ tại giao điểm của $(C)$ với trục tung có dạng $y=ax+b$. Tính $a+b$.\n\nLời giải:\n Giao điểm của $(C)$ với trục tung là điểm có hoành độ bằng $0$.\n\nTa có $y(0)=3$ nên tọa độ giao điểm là $A(0;3)$.\n\nĐạo hàm: $y'=\\dfrac{5}{\\left(1 - 3 x\\right)^{2} }$. \n\n$y'(0)=5$. \n\nPhương trình tiếp tuyến của $(C)$ tại $A$ là:\n\n$y=5(x-0)+3$.\n\n$\\Rightarrow y=5x+3$.\n\n$a+b=8$. \nĐáp án: 8\n\n", "options": [], "correct_answer": "8", "image_paths": [], "image_lookup": {}}, {"title": "Câu 9", "part": 3, "type": "short", "content": "Cho hàm số $y=\\dfrac{-2x-3}{x-3}$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=9$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$.", "images": [], "explanation": "Cho hàm số $y=\\dfrac{-2x-3}{x-3}$. Biết các tiếp tuyến của đồ thị hàm số có hệ số góc $k=9$ có các phương trình lần lượt là $y=a_1x+b_1$ và $y=a_2x+b_2$. Tính $|b_1+b_2|$.\n\nLời giải:\n Xét phương trình:\n\n $y'=9\\Leftrightarrow \\dfrac{9}{(x-3)^2}=9 \\Leftrightarrow (x-3)^2=1 \\Rightarrow x=4,x=2$.\n\n Với $x=4\\Rightarrow y=f(4)=-11$.\n\n Phương trình tiếp tuyến là: $y=9(x-4)-11\\Leftrightarrow y=9x-47$.\n\n Với $x=2\\Rightarrow y=f(2)=7$.\n\n Phương trình tiếp tuyến là: $y=9(x-2)+7\\Leftrightarrow y=9x-11$.\n\n Do đó: $|b_1+b_2|=|-47-11|=58$. \nĐáp án: 58\n\n", "options": [], "correct_answer": "58", "image_paths": [], "image_lookup": {}}, {"title": "Câu 10", "part": 3, "type": "short", "content": "Cho hàm số $y=\\dfrac{x-2}{x-3}$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-x+2$ có phương trình dạng $y=ax+b$. Tính $a+b$.", "images": [], "explanation": "Cho hàm số $y=\\dfrac{x-2}{x-3}$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-x+2$ có phương trình dạng $y=ax+b$. Tính $a+b$.\n\nLời giải:\n Tiếp tuyến song song với đường thẳng $y=-x+2$ nên có hệ số góc $k=-1$:\n\n $y'=-1\\Leftrightarrow \\dfrac{-1}{(x-3)^2}=-1 \\Leftrightarrow (x-3)^2=1 \\Rightarrow x=4,x=2$.\n\n Với $x=4\\Rightarrow y=f(4)=2$.\n\n Phương trình tiếp tuyến là: $y=-1(x-4)+2\\Leftrightarrow y=-x+6$.\n\n Với $x=2\\Rightarrow y=f(2)=0$.\n\n Phương trình tiếp tuyến là: $y=-1(x-2)+0\\Leftrightarrow y=-x+2$ (loại).\n\n Do đó: $a+b=-3$. \nĐáp án: -3\n\n", "options": [], "correct_answer": "-3", "image_paths": [], "image_lookup": {}}, {"title": "Câu 11", "part": 3, "type": "short", "content": "Cho hàm số $y=\\frac{x^{3}}{3} - \\frac{7 x^{2}}{2} + 10 x - 1$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-2x+\\frac{37}{3}$ có phương trình dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho hàm số $y=\\frac{x^{3}}{3} - \\frac{7 x^{2}}{2} + 10 x - 1$ có đồ thị $(C)$. Biết tiếp tuyến của đồ thị $(C)$ song song với đường thẳng $y=-2x+\\frac{37}{3}$ có phương trình dạng $y=ax+b$. Tính $a+b$ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Xét phương trình:\n\n $y'=-2\\Leftrightarrow x^{2} - 7 x + 10=-2 \\Leftrightarrow x^{2} - 7 x + 12=0 \\Rightarrow x=3,x=4$.\n\n Với $x=3\\Rightarrow y=f(3)=\\frac{13}{2}$.\n\n Phương trình tiếp tuyến là: $y=-2(x-3)+\\frac{13}{2}\\Leftrightarrow y=-2x+\\frac{25}{2}$.\n\n Với $x=4\\Rightarrow y=f(4)=\\frac{13}{3}$.\n\n Phương trình tiếp tuyến là: $y=-2(x-4)+\\frac{13}{3}\\Leftrightarrow y=-2x+\\frac{37}{3}$ (loại).\n\n Do đó: $a+b=-1,5$. \nĐáp án: -1,5\n\n", "options": [], "correct_answer": "-1,5", "image_paths": [], "image_lookup": {}}, {"title": "Câu 12", "part": 3, "type": "short", "content": "Cho đường cong $(C):y=\\frac{- 2 x - 2}{1 - 3 x}$. Tính diện tích tam giác tạo bởi tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ và hai trục tọa độ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho đường cong $(C):y=\\frac{- 2 x - 2}{1 - 3 x}$. Tính diện tích tam giác tạo bởi tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ và hai trục tọa độ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Ta có $y'=\\dfrac{-8}{\\left(1 - 3 x\\right)^{2}}$. \n\nTại $x_0=-1$, ta có:\n\n$y_0=0$, $k=y'(-1)=- \\frac{1}{2}$. \n\nPhương trình tiếp tuyến của $(C)$ tại điểm có hoành độ $x_0=-1$ là:\n\n$y=- \\frac{1}{2}(x+1)+0$. \n\n$\\Rightarrow y=- \\frac{1}{2}x- \\frac{1}{2}$. \n\nCho $y=0$ ta được giao điểm với trục hoành là $A\\left(-1;0\\right)$. \n\nCho $x=0$ ta được giao điểm với trục tung là $B\\left(0;- \\frac{1}{2}\\right)$. \n\nDiện tích tam giác tạo bởi tiếp tuyến và hai trục tọa độ là:\n\n$S=\\dfrac{1}{2}\\cdot OA\\cdot OB=\\dfrac{1}{2}\\cdot \\left|-1\\right|\\cdot \\left|- \\frac{1}{2}\\right|=0,3$. \nĐáp án: 0,3\n\n", "options": [], "correct_answer": "0,3", "image_paths": [], "image_lookup": {}}, {"title": "Câu 13", "part": 3, "type": "short", "content": "Cho hàm số $y=x^3- 6 x^{2}+(m-2)x+5$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc nhỏ nhất vuông góc với đường thẳng $y=3 - x$.", "images": [], "explanation": "Cho hàm số $y=x^3- 6 x^{2}+(m-2)x+5$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc nhỏ nhất vuông góc với đường thẳng $y=3 - x$.\n\nLời giải:\n Ta có $y'=3x^2- 12 x+m-2$.\n\nTiếp tuyến có hệ số góc nhỏ nhất ứng với\n\n$x_0=\\dfrac{12}{2\\cdot 3}=2$.\n\n$k_{\\min}=y'(2)=m - 14$.\n\nTiếp tuyến vuông góc với đường thẳng $y=3 - x$ nên hệ số góc của tiếp tuyến bằng $-\\dfrac{1}{-1}=1$.\n\n$m - 14=1\\Rightarrow m=15$. \nĐáp án: 15\n\n", "options": [], "correct_answer": "15", "image_paths": [], "image_lookup": {}}, {"title": "Câu 14", "part": 3, "type": "short", "content": "Cho hàm số $y=-x^3+3 x^{2}+(m-1)x-1$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc lớn nhất vuông góc với đường thẳng $y=1 - 2 x$ (kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Cho hàm số $y=-x^3+3 x^{2}+(m-1)x-1$ có đồ thị là $(C_m)$ với ${m}$ là tham số. Tìm ${m}$ để tiếp tuyến của $(C_m)$ có hệ số góc lớn nhất vuông góc với đường thẳng $y=1 - 2 x$ (kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Ta có $y'=-3x^2+6 x+m-1$.\n\nTiếp tuyến có hệ số góc lớn nhất ứng với\n\n$x_0=\\dfrac{-6}{2\\cdot(-3)}=1$.\n\n$k_{\\max}=y'(1)=m + 2$.\n\nTiếp tuyến vuông góc với đường thẳng $y=1 - 2 x$ nên hệ số góc của tiếp tuyến bằng $-\\dfrac{1}{-2}=\\frac{1}{2}$.\n\n$m + 2=\\frac{1}{2}\\Rightarrow m=- \\frac{3}{2}$. \nĐáp án: -1,5\n\n", "options": [], "correct_answer": "-1,5", "image_paths": [], "image_lookup": {}}, {"title": "Câu 15", "part": 3, "type": "short", "content": "Cho hàm số $y=x^3+3mx^2+(m-2)x+3$. Tìm $m$ để tiếp tuyến của đồ thị hàm số tại điểm có hoành độ $x_0=-1$ đi qua điểm $A\\left(1;-26\\right)$.", "images": [], "explanation": "Cho hàm số $y=x^3+3mx^2+(m-2)x+3$. Tìm $m$ để tiếp tuyến của đồ thị hàm số tại điểm có hoành độ $x_0=-1$ đi qua điểm $A\\left(1;-26\\right)$.\n\nLời giải:\n Ta có $y'=6 m x + m + 3 x^{2} - 2$.\n\nTại điểm có hoành độ $x_0=-1$, ta có:\n\n$y'(-1)=1 - 5 m$,\n\n$y(-1)=2 m + 4$.\n\nPhương trình tiếp tuyến tại điểm có hoành độ $x_0=-1$ là\n\n$y=(1 - 5 m)(x+1)+2 m + 4$.\n\nVì tiếp tuyến đi qua điểm $A\\left(1;-26\\right)$ nên\n\n$-26=(1 - 5 m)\\left(1+1\\right)+2 m + 4$.\n\n $\\Rightarrow m=4$. \nĐáp án: 4\n\n", "options": [], "correct_answer": "4", "image_paths": [], "image_lookup": {}}, {"title": "Câu 16", "part": 3, "type": "short", "content": "Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=2 t^{3} + t^{2} - t + 4$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc của chuyển động tại thời điểm $t=3$.", "images": [], "explanation": "Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=2 t^{3} + t^{2} - t + 4$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc của chuyển động tại thời điểm $t=3$.\n\nLời giải:\n $v(t)=\\left(2 t^{3} + t^{2} - t + 4\\right)'=6 t^{2} + 2 t - 1.$\n\n$v(3)=59 $ m/s. \nĐáp án: 59\n\n", "options": [], "correct_answer": "59", "image_paths": [], "image_lookup": {}}, {"title": "Câu 17", "part": 3, "type": "short", "content": "Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=3 t^{3} + 2 t^{2} - 3 t + 6$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính gia tốc của chuyển động tại thời điểm $t=3$.", "images": [], "explanation": "Một vật chuyển động thẳng không đều xác định bởi phương trình $s(t)=3 t^{3} + 2 t^{2} - 3 t + 6$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính gia tốc của chuyển động tại thời điểm $t=3$.\n\nLời giải:\n $v(t)=\\left(3 t^{3} + 2 t^{2} - 3 t + 6\\right)'=9 t^{2} + 4 t - 3.$\n\n$a(t)=\\left(9 t^{2} + 4 t - 3\\right)'=18 t + 4$.\n\n$a(3)=58$ $m/s^2$. \nĐáp án: 58\n\n", "options": [], "correct_answer": "58", "image_paths": [], "image_lookup": {}}, {"title": "Câu 18", "part": 3, "type": "short", "content": "Một vật đang chuyển động thẳng theo thời gian ${t}$ (tính bằng giây) xác định bởi hàm số $s(t)=\\frac{2 t^{3}}{3} + 3 t^{2} - 20 t$ (đơn vị: mét). Tính gia tốc của vật tại thời điểm vận tốc của vật triệt tiêu.", "images": [], "explanation": "Một vật đang chuyển động thẳng theo thời gian ${t}$ (tính bằng giây) xác định bởi hàm số $s(t)=\\frac{2 t^{3}}{3} + 3 t^{2} - 20 t$ (đơn vị: mét). Tính gia tốc của vật tại thời điểm vận tốc của vật triệt tiêu.\n\nLời giải:\n $v(t)=s'(t)=2 t^{2} + 6 t - 20.$ \n\nVận tốc triệt tiêu khi $v(t)=0$:\n\n$2 t^{2} + 6 t - 20=0 \\Rightarrow t=-5$(loại) hoặc $t=2$.\n\n$a(t)=v'(t)=4 t + 6.$ \n\n$a(2)=14$. \nĐáp án: 14\n\n", "options": [], "correct_answer": "14", "image_paths": [], "image_lookup": {}}, {"title": "Câu 19", "part": 3, "type": "short", "content": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=4 t^{3} - 34,3 t^{2} + 99,4 t + 2$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc tại thời điểm gia tốc triệt tiêu (quá trình tính toán các kết quả làm tròn đến hàng phần trăm).", "images": [], "explanation": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=4 t^{3} - 34,3 t^{2} + 99,4 t + 2$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc tại thời điểm gia tốc triệt tiêu (quá trình tính toán các kết quả làm tròn đến hàng phần trăm).\n\nLời giải:\n Vận tốc của chất điểm $v(t)=s'(t)=12 t^{2} - 68,6 t + 99,4$.\n\nGia tốc của chất điểm $a(t)=v'(t)=24 t - 68,6$.\n\nGia tốc triệt tiêu khi: $a(t)=0\\Leftrightarrow 24 t - 68,6=0 \\Leftrightarrow t=2,86$.\n\nVận tốc lúc đó của chất điểm là: $v\\left(2,86\\right)=1,36$ (m/s). \nĐáp án: 1,36\n\n", "options": [], "correct_answer": "1,36", "image_paths": [], "image_lookup": {}}, {"title": "Câu 20", "part": 3, "type": "short", "content": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=\\frac{t^{3}}{3} - \\frac{5 t^{2}}{2} + 9 t + 8$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc nhỏ nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=\\frac{t^{3}}{3} - \\frac{5 t^{2}}{2} + 9 t + 8$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc nhỏ nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Vận tốc của chất điểm $v(t)=s'(t)=t^{2} - 5 t + 9$.\n\nVận tốc nhỏ nhất khi $t=-\\dfrac{-5}{2.1}=\\frac{5}{2}$.\n\nVận tốc lúc đó của chất điểm là: $v\\left(\\frac{5}{2}\\right)=2,8$ (m/s). \nĐáp án: 2,8\n\n", "options": [], "correct_answer": "2,8", "image_paths": [], "image_lookup": {}}, {"title": "Câu 21", "part": 3, "type": "short", "content": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=- \\frac{2 t^{3}}{3} + 5 t^{2} + 14$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc lớn nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).", "images": [], "explanation": "Quãng đường chuyển động của một chất điểm xác định bởi $s(t)=- \\frac{2 t^{3}}{3} + 5 t^{2} + 14$, trong đó ${s}$ tính bằng mét và ${t}$ tính bằng giây. Tính vận tốc lớn nhất của chuyển động. (quá trình tính toán các kết quả làm tròn đến hàng phần mười).\n\nLời giải:\n Vận tốc của chất điểm $v(t)=s'(t)=- 2 t^{2} + 10 t$.\n\nVận tốc nhỏ nhất khi $t=-\\dfrac{10}{2.(-2)}=\\frac{5}{2}$.\n\nVận tốc lúc đó của chất điểm là: $v\\left(\\frac{5}{2}\\right)=12,5$ (m/s). \nĐáp án: 12,5\n\n", "options": [], "correct_answer": "12,5", "image_paths": [], "image_lookup": {}}, {"title": "Câu 22", "part": 3, "type": "short", "content": "Cho hàm số $f(x)=\\cos(4 x + \\frac{2 \\pi}{3})$. Số nghiệm thuộc đoạn $[- 9 \\pi;9 \\pi]$ của phương trình $f'(x)=0$ là", "images": [], "explanation": "Cho hàm số $f(x)=\\cos(4 x + \\frac{2 \\pi}{3})$. Số nghiệm thuộc đoạn $[- 9 \\pi;9 \\pi]$ của phương trình $f'(x)=0$ là\n\nLời giải:\n $f'(x)=0\\Leftrightarrow -4\\sin\\left(4 x + \\frac{2 \\pi}{3}\\right)=0 \\Leftrightarrow 4 x + \\frac{2 \\pi}{3} = k\\pi \\Leftrightarrow x=- \\frac{\\pi}{6}+k\\frac{\\pi}{4}, k\\in \\mathbb{Z}$.\n\nDo $x\\in [- 9 \\pi;9 \\pi]$ nên $- 9 \\pi\\le - \\frac{\\pi}{6}+k\\frac{\\pi}{4} \\le 9 \\pi \\Rightarrow - \\frac{106}{3}\\le k \\le \\frac{110}{3}$.\n\nCó ${58}$ số ${k}$ thỏa mãn nên phương trình có ${58}$ nghiệm. \n\n", "options": [], "correct_answer": "58", "image_paths": [], "image_lookup": {}}, {"title": "Câu 23", "part": 3, "type": "short", "content": "Cho hàm số $f(x)=\\sin \\left(x - \\frac{\\pi}{3}\\right)+x$. Số nghiệm thuộc khoảng $(- 4 \\pi;4 \\pi)$ của phương trình $f'(x)=0$ là", "images": [], "explanation": "Cho hàm số $f(x)=\\sin \\left(x - \\frac{\\pi}{3}\\right)+x$. Số nghiệm thuộc khoảng $(- 4 \\pi;4 \\pi)$ của phương trình $f'(x)=0$ là\n\nLời giải:\n $f'(x)=0\\Leftrightarrow \\cos \\left(x - \\frac{\\pi}{3}\\right)=-1 \\Leftrightarrow x - \\frac{\\pi}{3} =-\\pi+ k2\\pi \\Leftrightarrow x=- \\frac{2 \\pi}{3}+k2 \\pi, k\\in \\mathbb{Z}$.\n\nDo $x\\in [- 4 \\pi;4 \\pi]$ nên $- 4 \\pi< - \\frac{2 \\pi}{3}+k2 \\pi < 4 \\pi \\Rightarrow - \\frac{5}{3}< k < \\frac{7}{3}$.\n\nCó ${4}$ số k thỏa mãn nên phương trình có ${4}$ nghiệm. \n\n", "options": [], "correct_answer": "4", "image_paths": [], "image_lookup": {}}, {"title": "Câu 24", "part": 3, "type": "short", "content": "Dân số của một đô thị được cho bởi hàm số $P(t)=C.e^{0,06t}+M$, trong đó ${C, M}$ là các hằng số (đơn vị: nghìn người), thời gian ${t}$ tính bằng năm. Tốc độ biến thiên dân số tại thời điểm $t$ thỏa mãn hệ thức $P'(t)=0,06\\cdot P(t)-10,8$ với $t \\ge 0$. Biết rằng dân số tại thời điểm ban đầu $(t=0)$ là 395 nghìn người. Sau 9 năm $(t=9)$, dân số của đô thị này tăng thêm khoảng bao nhiêu nghìn người (kết quả làm tròn đến hàng đơn vị)?", "images": [], "explanation": "Dân số của một đô thị được cho bởi hàm số $P(t)=C.e^{0,06t}+M$, trong đó ${C, M}$ là các hằng số (đơn vị: nghìn người), thời gian ${t}$ tính bằng năm. Tốc độ biến thiên dân số tại thời điểm $t$ thỏa mãn hệ thức $P'(t)=0,06\\cdot P(t)-10,8$ với $t \\ge 0$. Biết rằng dân số tại thời điểm ban đầu $(t=0)$ là 395 nghìn người. Sau 9 năm $(t=9)$, dân số của đô thị này tăng thêm khoảng bao nhiêu nghìn người (kết quả làm tròn đến hàng đơn vị)?\n\nLời giải:\n Ta có $P'(t)=0,06Ce^{0,06t}$.\n\nXét phương trình:\n$0,06Ce^{0,06t}=0,06(Ce^{0,06t}+M)-10,8$.\n\n$\\Rightarrow 0,06M-10,8=0 \\Rightarrow M=\\dfrac{10,8}{0,06}=180$.\n\nTừ $P(0)=395$ suy ra $C+180=395 \\Rightarrow C=215$.\n\nVậy $P(t)=215e^{0,06t}+180$.\n\n$P(9)=215e^{0,54}+180\\approx 548,94$ (nghìn).\n\nMức tăng dân số sau 9 năm là:\n\n$P(9)-P(0)\\approx 548,94-395=153,94$ (nghìn).\n\nLàm tròn đến hàng đơn vị: 154 (nghìn người). \nĐáp án: 154\n\n", "options": [], "correct_answer": "154", "image_paths": [], "image_lookup": {}}];
+    initSlides(data); initImageZoom();
+  } catch(err) {
+    document.body.innerHTML = "<div style='padding:30px; text-align:center; font-family:sans-serif;'><h2 style='color:#dc2626; font-size:24px;'>⚠️ LỖI HIỂN THỊ</h2><p style='font-size:18px; color:#334155;'>Không thể tải giao diện bài thi.</p></div>";
+  }
+});
+</script>
+</body>
+</html>
